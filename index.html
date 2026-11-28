@@ -907,6 +907,7 @@ kbd{font-family:var(--f-ui);font-size:10.5px;letter-spacing:.04em;padding:1px 6p
     <aside class="side" aria-label="Navegaci&oacute;n">
       <div class="brand"><div class="eyebrow">Consola</div><div class="mark">Operativa</div></div>
       <nav id="nav" style="display:grid;gap:2px"></nav>
+      <a class="nav-btn" id="ordenLink" href="orden.html" style="display:none;text-decoration:none"><span>Order of the Day</span></a>
       <div class="spacer"></div>
       <button class="nav-btn" id="fontBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 9.5 5h1L16 19M6.5 14h7M17 19l2.5-6.5L22 19M18 17h3"/></svg><span>Tipografía</span></button>
       <div class="mode" id="mode"></div>
@@ -1003,6 +1004,10 @@ var RF = window.RF = { gain:1, target:0 };
 </script>
 <script src="supabase.js"></script>
 <script src="runtime.js?v=3a79eb9fd0-r1"></script>
+<script>
+/* Private page link: shown only to the signed-in account that has its own rows in private_records. */
+(function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.from("private_records").select("id").limit(1).then(function(r){if(!r.error&&r.data&&r.data.length){var a=document.getElementById("ordenLink");if(a)a.style.display="";}});}).catch(function(){});})();
+</script>
 
 
 </body></html>
