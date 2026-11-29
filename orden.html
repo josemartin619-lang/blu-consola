@@ -489,7 +489,7 @@ window.claude={use:function(n){return ready.then(function(){return n==='db'?DB:n
 })();
 </script>
 <script>
-{
+(function(){
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -965,7 +965,7 @@ applyHue();route();
 })();
 window.__hercDone=name=>{const td=today();const c=open().filter(t=>(t.labels||[]).includes('gym')&&t.due&&t.due<=td).sort(sortT)[0];if(c){completeTask(c.id);toast('▸ gym task ticked · '+name)}else{logAdd({id:uid('g'),title:'Gym — '+name,project:([...S.projects.values()].find(p=>/hercul/i.test(p.name))||{}).id||''})}schedule()};
 window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc,recurText,S,completeTask,today,addD};
-}
+})();
 </script>
 <script>
 (function(){
