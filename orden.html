@@ -105,6 +105,7 @@ ul.tl{list-style:none;margin:0;padding:0}
 .bar{display:grid;grid-template-columns:76px minmax(0,1fr) 28px;gap:10px;align-items:center;font:11.5px var(--mono);color:var(--dim)}
 .bar i{display:block;height:9px;border-radius:3px;background:var(--acc);min-width:2px}
 .bar em{font-style:normal;text-align:right;color:var(--ink)}
+.ck2{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(8px)}.bigclk{font-size:clamp(30px,5vw,40px)!important;font-weight:500;line-height:1.1;color:var(--ink);margin-bottom:4px}.ckr{text-align:right}.tmv{font-size:24px!important;color:var(--dim)}.tmv.on{color:var(--acc2)}.tmb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}.tmb button{font:12px var(--mono);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:36px}.tmb button:hover{border-color:var(--acc);color:var(--acc)}
 .rk{margin:0 0 28px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(8px)}.rkh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px}.rkh b{font:600 19px var(--ui);color:var(--acc2)}.rkh .mono{color:var(--dim)}.rkd{margin-left:auto}.rkb{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.rkb i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .5s ease}.rkb.day{margin-top:6px;height:4px}.rkb.day i{background:var(--acc2)}
 .bar.wk{grid-template-columns:minmax(110px,230px) minmax(0,1fr) 40px;row-gap:0}.bar.wk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.bar.wk small{grid-column:1/-1;color:var(--red);font-size:11px;margin:-1px 0 5px}
 /* drawers */
@@ -621,7 +622,7 @@ function header(title){const n=new Date();
  <h1>${esc(title)}</h1>`}
 function quickAdd(ph){return `<div class="qa"><input id="qa" placeholder="${esc(ph)}" autocomplete="off" aria-label="Add task"><div class="chips" id="qchips"><span class="hint">tomorrow 3pm · every weekday · p1 · #blu · @calls — Enter to add</span></div></div>`}
 function viewToday(){const td=today();const o=open();const od=o.filter(t=>t.due&&t.due<td).sort(sortT);const tt=o.filter(t=>t.due===td).sort(sortT);
- let h=header('Today',1)+rankCard();
+ let h=header('Today',1)+clockCard()+rankCard();
  if(od.length)h+=`<section class="grp"><div class="gh od"><b>Overdue</b><span class="mono">${od.length}</span><button data-act="rollOD">move all to today</button></div>${list(od)}</section>`;
  const groups=[['',tt.filter(t=>!t.project||!S.projects.has(t.project))],...projList().map(p=>[p.id,tt.filter(t=>t.project===p.id)])].filter(g=>g[1].length);
  for(const[pid,ts]of groups)h+=`<section class="grp"><div class="gh"><b>${esc(projName(pid))}</b><span class="mono">${ts.length}</span></div>${list(ts,{noDate:1,noProj:1})}</section>`;
@@ -669,6 +670,21 @@ function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][0])i++;const 
 function dayTarget(){const td=today();return open().filter(t=>t.due===td).reduce((n,t)=>n+xpFor(t),0)+dayXP(td)}
 function rankCard(){const xp=totalXP(),r=rankOf(xp),td=today(),got=dayXP(td),tg=dayTarget();
  return `<div class="rk"><div class="rkh"><b>${esc(r.name)}</b><span class="mono">${xp} XP${r.next?' · '+r.need+' to '+esc(r.next):''}</span><span class="mono rkd">today ${got}${tg?' / '+tg:''} XP · ${streak()}-day streak</span></div><div class="rkb"><i style="width:${r.pct}%"></i></div>${tg?`<div class="rkb day"><i style="width:${Math.min(100,Math.round(got/tg*100))}%"></i></div>`:''}</div>`}
+/* ---------- clock and timer ---------- */
+let TM={end:0,len:0},actx=null;try{const j=JSON.parse(localStorage.getItem('jt-timer')||'null');if(j&&j.end>Date.now())TM=j}catch(e){}
+const saveTM=()=>{try{localStorage.setItem('jt-timer',JSON.stringify(TM))}catch(e){}};
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):m)+':'+pad(s%60)};
+function nowNext(){const td=today(),n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());const ts=open().filter(t=>t.due===td&&t.time).sort(sortT);let cur=null,nx=null;for(const t of ts){if(t.time<=hm)cur=t;else if(!nx)nx=t}
+ return{cur,nx,mins:nx?(+nx.time.slice(0,2))*60+(+nx.time.slice(3))-(n.getHours()*60+n.getMinutes()):0}}
+function clockCard(){const nn=nowNext();const inTxt=nn.mins>=60?Math.floor(nn.mins/60)+'h '+nn.mins%60+'m':nn.mins+' min';
+ return `<div class="ck2"><div class="ckl"><div class="bigclk mono" id="bigclk"></div><div class="tm"><span>${nn.cur?'Now · '+esc(nn.cur.title)+' · since '+esc(fmtTime(nn.cur.time)):'Nothing scheduled right now'}</span></div><div class="tm"><span class="ac">${nn.nx?'Next · '+esc(nn.nx.title)+' at '+esc(fmtTime(nn.nx.time))+' · in '+inTxt:'Nothing else timed today'}</span></div></div>
+ <div class="ckr"><div class="tmv mono" id="tmrv"></div><div class="tmb"><button data-act="tmr" data-m="25">25</button><button data-act="tmr" data-m="45">45</button><button data-act="tmr" data-m="90">90</button>${nn.nx&&nn.mins>0?`<button data-act="tmr" data-m="${nn.mins}">to next</button>`:''}<button data-act="tmrstop">stop</button></div></div></div>`}
+function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+d;o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.start(t);o.stop(t+.3)})}catch(e){}}
+function tick(){const n=new Date();const b=$('#bigclk');if(b)b.textContent=pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
+ if(TM.end>0&&TM.end<=Date.now()){TM={end:0,len:0};saveTM();toast('▸ timer done');beep();document.title='Order of the Day'}
+ const on=TM.end>0,txt=on?mmss(TM.end-Date.now()):'timer';const v=$('#tmrv');if(v){v.textContent=txt;v.classList.toggle('on',on)}
+ const st=$('#sttm');if(st)st.textContent=on?'⏱ '+txt:'';if(on)document.title=txt+' · Order of the Day'}
+setInterval(tick,1000);
 /* ---------- week review ---------- */
 const skipMk=t=>(t.labels||[]).some(l=>l==='rest'||l==='nomakeup');
 function occursOn(t,d){const r=t.rule;if(r.k==='w')return r.days.includes(pd(d).getDay());if(r.k==='m'){const x=pd(d);return x.getDate()===Math.min(r.day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate())}const diff=Math.round((pd(d)-pd(t.due))/864e5);return((diff%r.n)+r.n)%r.n===0}
@@ -702,10 +718,10 @@ function render(){const v=S.view;const a=document.activeElement;const keep=a&&a.
  renderRail();const hv=v==='hercules';$('#herc').hidden=!hv;$('#main').hidden=hv;if(hv){renderStatus();return}
  $('#main').innerHTML=v==='today'?viewToday():v==='upcoming'?viewUpcoming():v==='inbox'?viewProject(''):v.startsWith('p-')?viewProject(v.slice(2)):v==='done'?viewDone():v==='stats'?viewStats():v==='week'?viewWeek():v==='search'?viewSearch():viewToday();
  if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.val;el.focus();try{el.setSelectionRange(keep.pos,keep.pos)}catch(e){}if(keep.id==='qa')showChips()}}
- renderStatus();if(S.edit)renderEditor()}
+ renderStatus();tick();if(S.edit)renderEditor()}
 let raf=0;const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
 function renderStatus(){const c=counts();const sync=S.mode==='db'?(S.stale?'<span style="color:var(--red)">● sync not reachable yet</span>':'<span class="acc">● synced</span>'):S.mode==='local'?'○ this browser only':'◌ connecting';
- $('#status').innerHTML=`<span class="acc">${rankOf(totalXP()).name} · ${totalXP()} XP</span><span>▸ ${c.today} due today</span><span>${streak()}d streak</span><span class="opt">${weekCount().c}/30 this week</span><span class="sp"></span><span class="opt">${sample?'Q add · / search · A agent · Ctrl+K':'Q add · / search · Ctrl+K'}</span><span>${sample?'<span class="acc">● agent ready</span>':(window.__consola?'':'○ agent off')}</span>${sync}`}
+ $('#status').innerHTML=`<span class="acc">${rankOf(totalXP()).name} · ${totalXP()} XP</span><span id="sttm" style="color:var(--acc2)"></span><span>▸ ${c.today} due today</span><span>${streak()}d streak</span><span class="opt">${weekCount().c}/30 this week</span><span class="sp"></span><span class="opt">${sample?'Q add · / search · A agent · Ctrl+K':'Q add · / search · Ctrl+K'}</span><span>${sample?'<span class="acc">● agent ready</span>':(window.__consola?'':'○ agent off')}</span>${sync}`}
 
 /* ---------- quick add ---------- */
 function showChips(){const el=$('#qa');if(!el)return;const v=el.value.trim();const c=$('#qchips');if(!v){c.innerHTML='<span class="hint">tomorrow 3pm · every weekday · p1 · #blu · @calls — Enter to add</span>';return}
@@ -773,6 +789,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(act==='delP'){if(Date.now()-delArm>3000){delArm=Date.now();b.textContent='Click again — tasks go to Inbox';return}const p=S.projects.get(S.view.slice(2));open().filter(t=>t.project===p.id).forEach(t=>{t.project='';t.section='';putTask(t)});delProject(p.id);location.hash='inbox';toast('▸ project deleted')}
  else if(act==='focusAdd'){const q=$('#qa');if(q){q.focus();q.scrollIntoView({block:'center'})}else{location.hash='today';setTimeout(()=>$('#qa')?.focus(),60)}}
  else if(act==='qprev'||act==='qnext'){qoff+=act==='qnext'?1:-1;try{localStorage.setItem('jt-q',JSON.stringify({d:today(),o:qoff}))}catch(e){}schedule()}
+ else if(act==='tmr'){const m=Math.max(1,+b.dataset.m||25);try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}TM={end:Date.now()+m*60000,len:m};saveTM();tick();toast('▸ timer set · '+m+' min')}
+ else if(act==='tmrstop'){TM={end:0,len:0};saveTM();document.title='Order of the Day';tick()}
  else if(act==='wprev'||act==='wnext'){S.woff=Math.min(0,(S.woff||0)+(act==='wnext'?1:-1));schedule()}
  else if(act==='makeup'){const w=weekData(0);const sat=addD(w.ws,5);const day=today()>sat?today():sat;let n=0;w.rec.filter(r=>r.missed.length&&!skipMk(r.t)).forEach(r=>{const title='Make up: '+r.t.title+(r.missed.length>1?' ×'+r.missed.length:'');if(![...S.tasks.values()].some(x=>!x.done&&x.title===title)){newTask({title,due:day,pri:2,project:r.t.project,labels:['makeup']});n++}});w.once.forEach(t=>{t.due=day;putTask(t);n++});toast('▸ '+n+' put on '+fmtDay(day));schedule()}
  else if(act==='openAg')openAgent();
