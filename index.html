@@ -921,6 +921,8 @@ kbd{font-family:var(--f-ui);font-size:10.5px;letter-spacing:.04em;padding:1px 6p
   </div>
 </div>
 
+<a id="ordenFab" href="orden.html" aria-label="Order of the Day">Order of the Day</a>
+<style>#ordenFab{display:none;position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:60;align-items:center;height:42px;padding:0 16px;border-radius:999px;background:#0d1622;color:#a9d8fb;border:1px solid rgba(169,216,251,.35);font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media (max-width:760px){#ordenFab.on{display:flex}}</style>
 <div id="scrim"></div>
 <aside id="drawer" aria-hidden="true"></aside>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1006,7 +1008,7 @@ var RF = window.RF = { gain:1, target:0 };
 <script src="runtime.js?v=3a79eb9fd0-r1"></script>
 <script>
 /* Private page link: shown only to the signed-in account that has its own rows in private_records. */
-(function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.from("private_records").select("id").limit(1).then(function(r){if(!r.error&&r.data&&r.data.length){var a=document.getElementById("ordenLink");if(a)a.style.display="";}});}).catch(function(){});})();
+(function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.from("private_records").select("id").limit(1).then(function(r){if(!r.error&&r.data&&r.data.length){var a=document.getElementById("ordenLink");if(a)a.style.display="";var f=document.getElementById("ordenFab");if(f)f.className="on";}});}).catch(function(){});})();
 </script>
 
 
