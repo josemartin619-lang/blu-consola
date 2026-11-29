@@ -105,6 +105,8 @@ ul.tl{list-style:none;margin:0;padding:0}
 .bar{display:grid;grid-template-columns:76px minmax(0,1fr) 28px;gap:10px;align-items:center;font:11.5px var(--mono);color:var(--dim)}
 .bar i{display:block;height:9px;border-radius:3px;background:var(--acc);min-width:2px}
 .bar em{font-style:normal;text-align:right;color:var(--ink)}
+.rk{margin:0 0 28px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(8px)}.rkh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px}.rkh b{font:600 19px var(--ui);color:var(--acc2)}.rkh .mono{color:var(--dim)}.rkd{margin-left:auto}.rkb{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.rkb i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .5s ease}.rkb.day{margin-top:6px;height:4px}.rkb.day i{background:var(--acc2)}
+.bar.wk{grid-template-columns:minmax(110px,230px) minmax(0,1fr) 40px;row-gap:0}.bar.wk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.bar.wk small{grid-column:1/-1;color:var(--red);font-size:11px;margin:-1px 0 5px}
 /* drawers */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--panel);border-left:1px solid var(--line);
 transform:translateX(102%);transition:transform .22s ease;z-index:30;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgb(0 0 0 / .18)}
@@ -374,7 +376,7 @@ display:flex;align-items:center;gap:16px;padding:0 16px;font:11px var(--mono);co
       <button data-say="Plan my day. Look at today and overdue, keep max 3 priorities, and give tasks times that fit my blocks.">Plan my day</button>
       <button data-say="Plan my week from Monday: spread the Blu Week 1 tasks across the sell and delivery blocks and tell me the plan.">Plan my week</button>
       <button data-say="Anything overdue: reschedule it to a realistic day or tell me to drop it.">Fix overdue</button>
-      <button data-say="Review what I completed in the last 7 days and tell me honestly where I'm slipping.">Review my week</button>
+      <button data-say="Weekly analysis: what got done this week, what did not (use this_week.missed), which projects are pending, and exactly what I should make up on Saturday and Sunday without touching recreation.">Weekly analysis</button>
     </div>
   </div>
   <div class="af"><button class="icon" id="mic" title="Speak" aria-label="Speak" hidden>●</button><textarea id="ask" placeholder="Tell the agent what to organize…" rows="1"></textarea><button class="icon go" id="send" aria-label="Send">▸</button></div>
@@ -579,7 +581,7 @@ function delTask(id){S.tasks.delete(id);persist('tasks',id,null)}
 function putProject(p){S.projects.set(p.id,p);persist('projects',p.id,p)}
 function delProject(id){S.projects.delete(id);persist('projects',id,null)}
 function putLog(day,items){if(items.length)S.log.set(day,{items});else S.log.delete(day);persist('log',day,items.length?{id:day,items}:null)}
-function logAdd(t){const d=today();const items=[...(S.log.get(d)?.items||[])];const e={id:t.id,title:t.title,project:t.project||'',at:new Date().toISOString()};items.push(e);putLog(d,items);return{d,at:e.at}}
+function logAdd(t){const d=today();const items=[...(S.log.get(d)?.items||[])];const e={id:t.id,title:t.title,project:t.project||'',at:new Date().toISOString(),xp:xpFor(t)};items.push(e);putLog(d,items);return{d,at:e.at}}
 function logRemove(ref){const items=(S.log.get(ref.d)?.items||[]).filter(e=>e.at!==ref.at);putLog(ref.d,items)}
 
 /* ---------- task operations ---------- */
@@ -587,7 +589,7 @@ const projList=()=>[...S.projects.values()].sort((a,b)=>(a.order??0)-(b.order??0
 const projName=id=>S.projects.get(id)?.name||'Inbox';
 const kids=id=>[...S.tasks.values()].filter(t=>t.parent===id);
 function newTask(f){const t={id:uid('t'),title:f.title||'Untitled',notes:f.notes||'',due:f.due||'',time:f.time||'',rule:f.rule||null,pri:f.pri||4,project:f.project||'',section:f.section||'',labels:f.labels||[],parent:f.parent||'',order:Date.now(),done:false,doneAt:'',created:new Date().toISOString()};
- if(t.rule&&!t.due)t.due=firstOcc(t.rule,today());putTask(t);return t}
+ if(t.rule&&!t.due)t.due=firstOcc(t.rule,today());t.start=t.due;putTask(t);return t}
 function completeTask(id){const t=S.tasks.get(id);if(!t)return null;const prev=clone(t);
  if(t.rule&&t.due&&!t.parent){const td=today();let n=nextOcc(t.rule,t.due),g=0;while(n<td&&g++<400)n=nextOcc(t.rule,n);t.due=n}
  else{t.done=true;t.doneAt=new Date().toISOString()}
@@ -605,6 +607,7 @@ function row(t,opt={}){const td=today();const ks=kids(t.id);const kd=ks.filter(k
  if(ks.length)meta.push(`<span>◦ ${kd}/${ks.length}</span>`);
  if(t.notes)meta.push('<span>≡</span>');
  const pj=opt.noProj?'':`<span class="pj">${esc(projName(t.project))}</span>`;
+ if((t.labels||[]).includes('review'))meta.push('<a class="ac" href="#week">▸ open week review</a>');
  if((t.labels||[]).includes('gym'))meta.push(`<a class="ac" href="#hercules">▸ ${esc(window.__hercNext?window.__hercNext():'open workout')}</a>`);
  (t.labels||[]).forEach(l=>meta.push(`<span class="ac">@${esc(l)}</span>`));
  return `<li class="t p${t.pri}${opt.ghost?' ghost':''}" data-id="${esc(t.id)}"><button class="ck" ${opt.ghost?'disabled':''} data-act="done" aria-label="Complete ${esc(t.title)}"></button><div class="tb" data-act="edit"><div class="tt">${esc(t.title)}</div>${meta.length?`<div class="tm">${meta.join('')}</div>`:''}</div>${pj}</li>`}
@@ -618,7 +621,7 @@ function header(title){const n=new Date();
  <h1>${esc(title)}</h1>`}
 function quickAdd(ph){return `<div class="qa"><input id="qa" placeholder="${esc(ph)}" autocomplete="off" aria-label="Add task"><div class="chips" id="qchips"><span class="hint">tomorrow 3pm · every weekday · p1 · #blu · @calls — Enter to add</span></div></div>`}
 function viewToday(){const td=today();const o=open();const od=o.filter(t=>t.due&&t.due<td).sort(sortT);const tt=o.filter(t=>t.due===td).sort(sortT);
- let h=header('Today',1);
+ let h=header('Today',1)+rankCard();
  if(od.length)h+=`<section class="grp"><div class="gh od"><b>Overdue</b><span class="mono">${od.length}</span><button data-act="rollOD">move all to today</button></div>${list(od)}</section>`;
  const groups=[['',tt.filter(t=>!t.project||!S.projects.has(t.project))],...projList().map(p=>[p.id,tt.filter(t=>t.project===p.id)])].filter(g=>g[1].length);
  for(const[pid,ts]of groups)h+=`<section class="grp"><div class="gh"><b>${esc(projName(pid))}</b><span class="mono">${ts.length}</span></div>${list(ts,{noDate:1,noProj:1})}</section>`;
@@ -657,21 +660,52 @@ function viewSearch(){const q=S.q.trim();let h=header('Search',0)+`<div class="q
  const hits=[...S.tasks.values()].filter(t=>!t.done&&terms.every(w=>{if(w.startsWith('@'))return(t.labels||[]).some(l=>l.startsWith(w.slice(1)));if(w.startsWith('#'))return norm(projName(t.project)).startsWith(norm(w));if(/^p[1-4]$/.test(w))return t.pri===+w[1];return(t.title+' '+t.notes).toLowerCase().includes(w)})).sort(sortT);
  return h+(list(hits)||'<p class="empty">No matches.</p>')}
 
+/* ---------- ranks and points ---------- */
+const RANKS=[[0,'Recruit'],[150,'Private'],[400,'Corporal'],[800,'Sergeant'],[1500,'Lieutenant'],[2500,'Captain'],[4000,'Major'],[6000,'Colonel'],[9000,'General'],[14000,'Field Marshal']];
+const xpFor=t=>([0,30,20,10,5][t.pri]||30)+((t.labels||[]).includes('sell')?10:0)+((t.labels||[]).includes('script')?10:0);
+const dayXP=d=>(S.log.get(d)?.items||[]).reduce((n,e)=>n+(e.xp||10),0);
+const totalXP=()=>{let n=0;for(const v of S.log.values())for(const e of v.items||[])n+=e.xp||10;return n};
+function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][0])i++;const nx=RANKS[i+1];return{name:RANKS[i][1],next:nx?nx[1]:'',need:nx?nx[0]-xp:0,pct:nx?Math.round((xp-RANKS[i][0])/(nx[0]-RANKS[i][0])*100):100}}
+function dayTarget(){const td=today();return open().filter(t=>t.due===td).reduce((n,t)=>n+xpFor(t),0)+dayXP(td)}
+function rankCard(){const xp=totalXP(),r=rankOf(xp),td=today(),got=dayXP(td),tg=dayTarget();
+ return `<div class="rk"><div class="rkh"><b>${esc(r.name)}</b><span class="mono">${xp} XP${r.next?' · '+r.need+' to '+esc(r.next):''}</span><span class="mono rkd">today ${got}${tg?' / '+tg:''} XP · ${streak()}-day streak</span></div><div class="rkb"><i style="width:${r.pct}%"></i></div>${tg?`<div class="rkb day"><i style="width:${Math.min(100,Math.round(got/tg*100))}%"></i></div>`:''}</div>`}
+/* ---------- week review ---------- */
+const skipMk=t=>(t.labels||[]).some(l=>l==='rest'||l==='nomakeup');
+function occursOn(t,d){const r=t.rule;if(r.k==='w')return r.days.includes(pd(d).getDay());if(r.k==='m'){const x=pd(d);return x.getDate()===Math.min(r.day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate())}const diff=Math.round((pd(d)-pd(t.due))/864e5);return((diff%r.n)+r.n)%r.n===0}
+function weekData(off){const td=today();const ws=addD(addD(td,-((pd(td).getDay()+6)%7)),off*7),we=addD(ws,6);const days=[];for(let i=0;i<7;i++)days.push(addD(ws,i));
+ const logOn=(d,id)=>(S.log.get(d)?.items||[]).some(e=>e.id===id);
+ const rec=[...S.tasks.values()].filter(t=>t.rule&&!t.parent&&!t.done).map(t=>{const st=t.start||(t.created||'').slice(0,10)||ws;const exp=days.filter(d=>d>=st&&d<=td&&occursOn(t,d));return{t,exp,done:exp.filter(d=>logOn(d,t.id)),missed:exp.filter(d=>d<td&&!logOn(d,t.id))}}).filter(r=>r.exp.length).sort((a,b)=>(a.t.time||'99').localeCompare(b.t.time||'99'));
+ const once=[...S.tasks.values()].filter(t=>!t.rule&&!t.parent&&!t.done&&t.due&&t.due>=ws&&t.due<=we&&t.due<td);
+ const doneItems=[];days.forEach(d=>(S.log.get(d)?.items||[]).forEach(e=>doneItems.push({d,...e})));
+ const due=rec.reduce((n,r)=>n+r.exp.filter(d=>d<td).length,0)+once.length;
+ return{ws,we,days,rec,once,doneItems,missedN:rec.reduce((n,r)=>n+r.missed.length,0)+once.length,dueN:due}}
+function viewWeek(){const off=S.woff||0;const w=weekData(off);const td=today();const dn=d=>DOWL[pd(d).getDay()];
+ const pct=w.dueN?Math.round((w.dueN-w.missedN)/w.dueN*100):100;
+ let h=header('Week review')+`<div class="top" style="margin:-4px 0 20px"><button class="btn" data-act="wprev">‹ previous</button><span class="mono" style="color:var(--dim)">${esc(dn(w.ws)+' '+pd(w.ws).getDate()+' '+MONL[pd(w.ws).getMonth()])} – ${esc(dn(w.we)+' '+pd(w.we).getDate()+' '+MONL[pd(w.we).getMonth()])}</span><button class="btn" data-act="wnext" ${off>=0?'disabled':''}>next ›</button></div>
+ <div class="kpis"><div class="kpi"><b>${w.doneItems.length}</b><span>done this week</span></div><div class="kpi"><b style="color:${w.missedN?'var(--red)':'var(--acc)'}">${w.missedN}</b><span>not done</span></div><div class="kpi"><b>${pct}%</b><span>of what was due before today</span></div><div class="kpi"><b>${w.doneItems.reduce((n,e)=>n+(e.xp||10),0)}</b><span>XP earned this week</span></div></div>`;
+ h+=`<section class="grp"><div class="gh"><b>Routines</b><span class="mono">done / due so far</span></div><div class="bars" style="margin-top:12px">${w.rec.map(r=>`<div class="bar wk"><span>${esc(r.t.title)}</span><i style="width:${Math.round(r.done.length/r.exp.length*100)}%"></i><em>${r.done.length}/${r.exp.length}</em>${r.missed.length?`<small>missed ${esc(r.missed.map(dn).join(', '))}</small>`:''}</div>`).join('')||'<p class="empty">No routines were due in this week.</p>'}</div></section>`;
+ const mr=w.rec.filter(r=>r.missed.length);
+ h+=`<section class="grp"><div class="gh od"><b>Not done</b><span class="mono">${w.missedN}</span></div>${w.missedN?`<ul class="tl">${mr.map(r=>`<li class="t"><span class="mono" style="color:var(--red);padding-top:3px">×${r.missed.length}</span><div><div class="tt">${esc(r.t.title)}</div><div class="tm"><span>${esc(r.missed.map(dn).join(', '))}</span></div></div><span class="pj">${esc(projName(r.t.project))}</span></li>`).join('')}${w.once.map(t=>`<li class="t"><span class="mono" style="color:var(--red);padding-top:3px">×1</span><div><div class="tt">${esc(t.title)}</div><div class="tm"><span class="od">was due ${esc(dn(t.due))}</span></div></div><span class="pj">${esc(projName(t.project))}</span></li>`).join('')}</ul>`:'<p class="empty">Nothing missed so far this week.</p>'}</section>`;
+ const items=[...mr.filter(r=>!skipMk(r.t)).map(r=>({title:r.t.title,n:r.missed.length,project:r.t.project})),...w.once.map(t=>({title:t.title,n:1,project:t.project}))];
+ h+=`<section class="grp"><div class="gh"><b>To make up this weekend</b><span class="mono">${items.length}</span>${items.length&&off===0?'<button data-act="makeup">put these on Saturday</button>':''}</div>${items.length?`<ul class="tl">${items.map(i=>`<li class="t"><span class="mono" style="padding-top:3px;color:var(--acc2)">${i.n>1?'×'+i.n:'·'}</span><div class="tt">${esc(i.title)}</div><span class="pj">${esc(projName(i.project))}</span></li>`).join('')}</ul>`:'<p class="empty">Nothing to make up. The weekend is yours.</p>'}<p class="note">Recreation, the buffer, and the daily plan and shutdown are never carried over.</p></section>`;
+ h+=`<section class="grp"><div class="gh"><b>Projects</b><span class="mono">pending and done</span></div><ul class="tl">${[{id:'',name:'Inbox'},...projList()].map(p=>{const o=open().filter(t=>(t.project||'')===p.id);const dw=w.doneItems.filter(e=>(e.project||'')===p.id).length;if(!o.length&&!dw)return'';const od=o.filter(t=>t.due&&t.due<td).length,one=o.filter(t=>!t.rule).length;return`<li class="t"><span></span><div><div class="tt">${esc(p.name)}</div><div class="tm"><span>${one} pending</span><span>${o.length-one} routines</span><span class="${od?'od':''}">${od} overdue</span><span class="ac">${dw} done this week</span></div></div></li>`}).join('')}</ul></section>`;
+ return h}
+
 /* ---------- render ---------- */
 function counts(){const td=today();const o=open();return{today:o.filter(t=>t.due&&t.due<=td).length,inbox:o.filter(t=>!t.project).length,up:o.filter(t=>t.due&&t.due>td&&t.due<=addD(td,7)).length}}
 function renderRail(){const c=counts();const v=S.view;const a=(h,l,n,on)=>`<a href="#${h}" class="${on?'on':''}">${l}${n!=null?`<span class="ct">${n||''}</span>`:''}</a>`;
  $('#rail').innerHTML=`<div class="brand">ORDER OF THE DAY</div><nav class="nav"><button class="addb" data-act="focusAdd"><span>+</span>Add task</button>${a('search','Search',null,v==='search')}${a('inbox','Inbox',c.inbox,v==='inbox')}${a('today','Today',c.today,v==='today')}${a('upcoming','Upcoming',c.up,v==='upcoming')}${a('hercules','Hercules',null,v==='hercules')}
  <h4>Projects</h4>${projList().map(p=>a('p-'+p.id,`<span class="dot"></span>${esc(p.name)}`,open().filter(t=>t.project===p.id).length,v==='p-'+p.id)).join('')}
  <div class="newp"><input id="newP" placeholder="+ New project" aria-label="New project"></div>
- <h4>Log</h4>${a('done','Completed',null,v==='done')}${a('stats','Stats',null,v==='stats')}<button class="navb" data-act="openAg">Agent</button>${window.__consola?'<a href="./">← Consola</a>':''}</nav>`}
+ <h4>Log</h4>${a('done','Completed',null,v==='done')}${a('week','Week review',null,v==='week')}${a('stats','Stats',null,v==='stats')}<button class="navb" data-act="openAg">Agent</button>${window.__consola?'<a href="./">← Consola</a>':''}</nav>`}
 function render(){const v=S.view;const a=document.activeElement;const keep=a&&a.id&&['qa','sq','newSec','newP'].includes(a.id)?{id:a.id,val:a.value,pos:a.selectionStart}:null;
  renderRail();const hv=v==='hercules';$('#herc').hidden=!hv;$('#main').hidden=hv;if(hv){renderStatus();return}
- $('#main').innerHTML=v==='today'?viewToday():v==='upcoming'?viewUpcoming():v==='inbox'?viewProject(''):v.startsWith('p-')?viewProject(v.slice(2)):v==='done'?viewDone():v==='stats'?viewStats():v==='search'?viewSearch():viewToday();
+ $('#main').innerHTML=v==='today'?viewToday():v==='upcoming'?viewUpcoming():v==='inbox'?viewProject(''):v.startsWith('p-')?viewProject(v.slice(2)):v==='done'?viewDone():v==='stats'?viewStats():v==='week'?viewWeek():v==='search'?viewSearch():viewToday();
  if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.val;el.focus();try{el.setSelectionRange(keep.pos,keep.pos)}catch(e){}if(keep.id==='qa')showChips()}}
  renderStatus();if(S.edit)renderEditor()}
 let raf=0;const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
 function renderStatus(){const c=counts();const sync=S.mode==='db'?(S.stale?'<span style="color:var(--red)">● sync not reachable yet</span>':'<span class="acc">● synced</span>'):S.mode==='local'?'○ this browser only':'◌ connecting';
- $('#status').innerHTML=`<span>▸ ${c.today} due today</span><span>${streak()}d streak</span><span class="opt">${weekCount().c}/30 this week</span><span class="sp"></span><span class="opt">${sample?'Q add · / search · A agent · Ctrl+K':'Q add · / search · Ctrl+K'}</span><span>${sample?'<span class="acc">● agent ready</span>':(window.__consola?'':'○ agent off')}</span>${sync}`}
+ $('#status').innerHTML=`<span class="acc">${rankOf(totalXP()).name} · ${totalXP()} XP</span><span>▸ ${c.today} due today</span><span>${streak()}d streak</span><span class="opt">${weekCount().c}/30 this week</span><span class="sp"></span><span class="opt">${sample?'Q add · / search · A agent · Ctrl+K':'Q add · / search · Ctrl+K'}</span><span>${sample?'<span class="acc">● agent ready</span>':(window.__consola?'':'○ agent off')}</span>${sync}`}
 
 /* ---------- quick add ---------- */
 function showChips(){const el=$('#qa');if(!el)return;const v=el.value.trim();const c=$('#qchips');if(!v){c.innerHTML='<span class="hint">tomorrow 3pm · every weekday · p1 · #blu · @calls — Enter to add</span>';return}
@@ -725,11 +759,11 @@ function toast(msg,undo){const el=document.createElement('div');el.className='to
 /* ---------- clicks ---------- */
 let delArm=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;const li=b.closest('[data-id]');const id=li&&li.dataset.id;
- if(act==='done'&&id){const t=S.tasks.get(id);const u=completeTask(id);toast(t.rule?'▸ logged · next '+fmtDay(t.due):'▸ task logged',()=>undoComplete(u));schedule()}
+ if(act==='done'&&id){const t=S.tasks.get(id);const r0=rankOf(totalXP()).name;const u=completeTask(id);const x=xpFor(u.prev);toast('▸ +'+x+' XP · '+(t.rule?'next '+fmtDay(t.due):'task logged'),()=>undoComplete(u));const r1=rankOf(totalXP()).name;if(r1!==r0)toast('★ Promoted to '+r1);schedule()}
  else if(act==='edit'&&id)openEditor(id);
  else if(act==='closeEd')closeEditor();
  else if(act==='pri'){const t=S.tasks.get(S.edit);t.pri=+b.dataset.v;putTask(t);document.querySelectorAll('.pris button').forEach(x=>x.classList.toggle('on',x===b));schedule()}
- else if(act==='doneEd'){const t=S.tasks.get(S.edit);const u=completeTask(t.id);toast(t.rule&&!t.parent?'▸ logged · next '+fmtDay(t.due):'▸ task logged',()=>undoComplete(u));if(!t.rule||t.parent)closeEditor();else{$('#ed').dataset.id='';renderEditor()}schedule()}
+ else if(act==='doneEd'){const t=S.tasks.get(S.edit);const r0=rankOf(totalXP()).name;const u=completeTask(t.id);toast('▸ +'+xpFor(u.prev)+' XP · '+(t.rule&&!t.parent?'next '+fmtDay(t.due):'task logged'),()=>undoComplete(u));{const r1=rankOf(totalXP()).name;if(r1!==r0)toast('★ Promoted to '+r1)}if(!t.rule||t.parent)closeEditor();else{$('#ed').dataset.id='';renderEditor()}schedule()}
  else if(act==='delEd'){if(Date.now()-delArm>3000){delArm=Date.now();b.textContent='Click again to delete';return}const t=S.tasks.get(S.edit);const ks=kids(t.id).map(clone);const prev=clone(t);ks.forEach(k=>delTask(k.id));delTask(t.id);closeEditor();toast('▸ deleted',()=>{putTask(prev);ks.forEach(putTask)});schedule()}
  else if(act==='subdone'&&id){const k=S.tasks.get(id);if(k.done){k.done=false;k.doneAt='';putTask(k)}else completeTask(id);refreshSubs(S.tasks.get(S.edit));schedule()}
  else if(act==='subdel'&&id){delTask(id);refreshSubs(S.tasks.get(S.edit));schedule()}
@@ -739,6 +773,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(act==='delP'){if(Date.now()-delArm>3000){delArm=Date.now();b.textContent='Click again — tasks go to Inbox';return}const p=S.projects.get(S.view.slice(2));open().filter(t=>t.project===p.id).forEach(t=>{t.project='';t.section='';putTask(t)});delProject(p.id);location.hash='inbox';toast('▸ project deleted')}
  else if(act==='focusAdd'){const q=$('#qa');if(q){q.focus();q.scrollIntoView({block:'center'})}else{location.hash='today';setTimeout(()=>$('#qa')?.focus(),60)}}
  else if(act==='qprev'||act==='qnext'){qoff+=act==='qnext'?1:-1;try{localStorage.setItem('jt-q',JSON.stringify({d:today(),o:qoff}))}catch(e){}schedule()}
+ else if(act==='wprev'||act==='wnext'){S.woff=Math.min(0,(S.woff||0)+(act==='wnext'?1:-1));schedule()}
+ else if(act==='makeup'){const w=weekData(0);const sat=addD(w.ws,5);const day=today()>sat?today():sat;let n=0;w.rec.filter(r=>r.missed.length&&!skipMk(r.t)).forEach(r=>{const title='Make up: '+r.t.title+(r.missed.length>1?' ×'+r.missed.length:'');if(![...S.tasks.values()].some(x=>!x.done&&x.title===title)){newTask({title,due:day,pri:2,project:r.t.project,labels:['makeup']});n++}});w.once.forEach(t=>{t.due=day;putTask(t);n++});toast('▸ '+n+' put on '+fmtDay(day));schedule()}
  else if(act==='openAg')openAgent();
  else if(act==='closeAg')$('#ag').classList.remove('open');
  else if(act==='pal')openPal();
@@ -803,7 +839,7 @@ let curHue=210;
  size();wake()})();
 
 /* ---------- routing, clock, hue ---------- */
-function route(){const h=location.hash.slice(1);S.view=h&&(['today','upcoming','inbox','done','stats','search','hercules'].includes(h)||h.startsWith('p-'))?h:'today';closeEditor();schedule()}
+function route(){const h=location.hash.slice(1);S.view=h&&(['today','upcoming','inbox','done','stats','search','hercules','week'].includes(h)||h.startsWith('p-'))?h:'today';closeEditor();schedule()}
 addEventListener('hashchange',route);
 function applyHue(){const n=new Date();const hue=212;document.documentElement.style.setProperty('--h',hue);curHue=hue}
 let lastDay=today();
@@ -819,7 +855,7 @@ function addMsg(cls,text){const el=document.createElement('div');el.className='m
 function openAgent(){$('#ag').classList.add('open');if(!sample){$('#agState').textContent='not available in this view';}setTimeout(()=>$('#ask').focus(),60)}
 function snapshotData(){const td=today();const o=[...S.tasks.values()].filter(t=>!t.done).sort(sortT).slice(0,260).map(t=>({id:t.id,title:t.title,due:t.due||null,time:t.time||null,repeat:t.rule?recurText(t.rule):null,p:t.pri,project:projName(t.project),section:(S.projects.get(t.project)?.sections||[]).find(s=>s.id===t.section)?.name||null,labels:t.labels?.length?t.labels:undefined,parent:t.parent||undefined,notes:t.notes?t.notes.slice(0,160):undefined}));
  const last=[];for(let i=6;i>=0;i--){const d=addD(td,-i);last.push({date:d,done:(S.log.get(d)?.items||[]).map(e=>e.title)})}
- return{projects:projList().map(p=>({id:p.id,name:p.name,sections:(p.sections||[]).map(s=>s.name)})),open_tasks:o,completed_last_7_days:last}}
+ const wk=weekData(0);return{this_week:{done:wk.doneItems.length,not_done:wk.missedN,missed:wk.rec.filter(r=>r.missed.length).map(r=>({title:r.t.title,times:r.missed.length,days:r.missed})).concat(wk.once.map(t=>({title:t.title,times:1,days:[t.due]})))},projects:projList().map(p=>({id:p.id,name:p.name,sections:(p.sections||[]).map(s=>s.name)})),open_tasks:o,completed_last_7_days:last}}
 function rules(){const n=new Date();return `You are the planning agent inside Jose's personal to-do app (his own Todoist-style list). You organize his schedule by changing tasks with the tools. This task list is his calendar: every task with a date and time is a calendar entry, and moving or retiming it changes his calendar. Today is ${DOWL[n.getDay()]} ${ymd(n)}, local time ${pad(n.getHours())}:${pad(n.getMinutes())} (Guayaquil).
 His fixed day (weekdays): wake 08:00 and pick top 3; 09:00-12:00 BLU SELL block (outreach, follow-ups, visits, meetings only, never building); 12:00-13:30 lunch; 13:30-16:30 Blu delivery and building; 16:30-17:30 buffer (overflow only, never plan new work into it); 17:30-19:00 script writing block 1; 19:00-20:00 gym Mon/Wed/Fri (Hercules), recreation Tue/Thu; 20:15-21:00 dinner; 21:00-22:30 script writing block 2; 22:30 shutdown; 22:45-23:30 reading; lights out 23:45. Every day including weekends: 3 hours of script writing and 45 minutes of reading. Recreation 4 times a week (Tue, Thu 19:00; Sat, Sun 15:30-17:30) is protected: never schedule work into it, and warn him if he tries. Goal: Agencia Blu to $90k/month; week of Nov 30 goal is 3 in-person meetings booked.
 How to work:
@@ -851,7 +887,7 @@ const TOOLS=[
  {name:'add_tasks',description:'Create one or more tasks. Returns the new ids.',inputSchema:{type:'object',properties:{tasks:{type:'array',items:{type:'object',properties:{...TF,parent:{type:'string',description:'parent task id to make a subtask'}},required:['title']}}},required:['tasks']},
   execute(i){const out=[];for(const f of (i.tasks||[]).slice(0,40)){const t={id:uid('t'),title:'Untitled',notes:'',due:'',time:'',rule:null,pri:4,project:'',section:'',labels:[],parent:'',order:Date.now()+out.length,done:false,doneAt:'',created:new Date().toISOString()};
    if(f.parent){const par=S.tasks.get(String(f.parent));if(!par)throw new Error('parent not found');t.parent=par.id;t.project=par.project}
-   applyFields(t,{...f,project:f.parent?undefined:(f.project??'')});jr.tasks.set(t.id,null);putTask(t);out.push({id:t.id,title:t.title,due:t.due})}
+   applyFields(t,{...f,project:f.parent?undefined:(f.project??'')});t.start=t.due;jr.tasks.set(t.id,null);putTask(t);out.push({id:t.id,title:t.title,due:t.due})}
    prog('added '+out.length+' task'+(out.length===1?'':'s'));schedule();return out}},
  {name:'update_tasks',description:'Change existing tasks by id (reschedule, retime, reprioritize, move project, rename). Only send fields to change.',inputSchema:{type:'object',properties:{updates:{type:'array',items:{type:'object',properties:{id:{type:'string'},...TF},required:['id']}}},required:['updates']},
   execute(i){let n=0;const errs=[];for(const f of (i.updates||[]).slice(0,80)){const t=S.tasks.get(String(f.id));if(!t){errs.push('not found: '+f.id);continue}jTask(t.id);const c=clone(t);try{applyFields(c,f);putTask(c);n++}catch(e){errs.push(f.id+': '+e.message)}}
@@ -907,7 +943,7 @@ applyHue();route();
  sub('log',s=>{S.log=new Map(s.docs.map(d=>[d.id,clone(d.data())]))});
 })();
 window.__hercDone=name=>{const td=today();const c=open().filter(t=>(t.labels||[]).includes('gym')&&t.due&&t.due<=td).sort(sortT)[0];if(c){completeTask(c.id);toast('▸ gym task ticked · '+name)}else{logAdd({id:uid('g'),title:'Gym — '+name,project:([...S.projects.values()].find(p=>/hercul/i.test(p.name))||{}).id||''})}schedule()};
-window.__T={parseQuick,parseRecur,nextOcc,firstOcc,recurText,S,completeTask,today,addD};
+window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc,recurText,S,completeTask,today,addD};
 }
 </script>
 <script>
