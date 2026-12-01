@@ -909,6 +909,7 @@ kbd{font-family:var(--f-ui);font-size:10.5px;letter-spacing:.04em;padding:1px 6p
       <nav id="nav" style="display:grid;gap:2px"></nav>
       <a class="nav-btn" id="ordenLink" href="orden.html" style="display:none;text-decoration:none"><span>Order of the Day</span></a>
       <a class="nav-btn" id="rutaLink" href="ruta.html" style="display:none;text-decoration:none"><span>Ruta de campo</span></a>
+      <a class="nav-btn" id="mapaLink" href="mapa.html" style="display:none;text-decoration:none"><span>Mapa de Guayaquil</span></a>
       <div class="spacer"></div>
       <button class="nav-btn" id="fontBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 9.5 5h1L16 19M6.5 14h7M17 19l2.5-6.5L22 19M18 17h3"/></svg><span>Tipografía</span></button>
       <div class="mode" id="mode"></div>
@@ -1013,7 +1014,7 @@ var RF = window.RF = { gain:1, target:0 };
 /* Private page link: shown only to the signed-in account that has its own rows in private_records. */
 (function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.from("private_records").select("id").limit(1).then(function(r){if(!r.error&&r.data&&r.data.length){var a=document.getElementById("ordenLink");if(a)a.style.display="";var f=document.getElementById("ordenFab");if(f)f.className="on";}});}).catch(function(){});})();
 /* Ruta de campo link: socios always; empleados only when a socio switched it on in Ruta de campo → Equipo. */
-(function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.auth.getSession().then(function(s){var em=s&&s.data&&s.data.session?String(s.data.session.user.email).toLowerCase():"";return window.__sb.from("records").select("data").eq("col","ruta_config").eq("id","acceso").maybeSingle().then(function(r){var list=(r&&r.data&&r.data.data&&r.data.data.emails)||[];if(window.BLU_ROLE!=="socio"&&list.indexOf(em)<0)return;var a=document.getElementById("rutaLink");if(a)a.style.display="";var f=document.getElementById("rutaFab");if(f){var o=document.getElementById("ordenFab");f.className="on"+(o&&o.className==="on"?" up":"");}});});}).catch(function(){});})();
+(function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.auth.getSession().then(function(s){var em=s&&s.data&&s.data.session?String(s.data.session.user.email).toLowerCase():"";return window.__sb.from("records").select("data").eq("col","ruta_config").eq("id","acceso").maybeSingle().then(function(r){var list=(r&&r.data&&r.data.data&&r.data.data.emails)||[];if(window.BLU_ROLE!=="socio"&&list.indexOf(em)<0)return;var a=document.getElementById("rutaLink");if(a)a.style.display="";var m=document.getElementById("mapaLink");if(m)m.style.display="";var f=document.getElementById("rutaFab");if(f){var o=document.getElementById("ordenFab");f.className="on"+(o&&o.className==="on"?" up":"");}});});}).catch(function(){});})();
 </script>
 
 
