@@ -211,7 +211,7 @@ async function loadGeo(){
   const q=`[out:json][timeout:120];(way["highway"~"^(motorway|trunk|primary|secondary)$"](${bb});way["natural"="water"](${bb});relation["natural"="water"](${bb});way["waterway"="riverbank"](${bb});relation["waterway"="riverbank"](${bb});way["natural"="wetland"](${bb});relation["natural"="wetland"](${bb});way["natural"="coastline"](${bb}););out geom;`;
   const eps=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
   let raw=null;
-  for(let i=0;i<9&&!raw;i++){try{const res=await fetch(eps[i%eps.length],{method:'POST',body:'data='+encodeURIComponent(q)});if(res.ok)raw=await res.json()}catch(e){}if(!raw)await new Promise(s=>setTimeout(s,3000))}
+  for(let i=0;i<10&&!raw;i++){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),75000);try{const res=await fetch(eps[i%2?1:0],{method:'POST',body:'data='+encodeURIComponent(q),signal:ac.signal});if(res.ok)raw=await res.json()}catch(e){}clearTimeout(to);if(!raw)await new Promise(s=>setTimeout(s,4000+i*2000))}
   if(!raw){status('No se pudo descargar el mapa base. Los puntos se ven igual; recargue más tarde para el fondo.');return null}
   const g=buildGeo(raw);
   const blob=new Blob([JSON.stringify(g)],{type:'application/json'});
