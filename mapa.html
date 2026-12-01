@@ -30,11 +30,11 @@ a{color:var(--blu)}
 .wet{fill:#0a1a17}.park{fill:#0d1912}
 .coast{fill:none;stroke:#14304a;stroke-width:1;vector-effect:non-scaling-stroke}
 .rd{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.rd.t{stroke:#56607a;stroke-width:2.6}.rd.p{stroke:#3a4359;stroke-width:1.7}.rd.s{stroke:#2a3144;stroke-width:1.15}.rd.r{stroke:#1f2534;stroke-width:.9}.rd.q{stroke:#171c28;stroke-width:.75}
-#streets.near .rd.q{stroke:#212838;stroke-width:1.1}
+.rd.t{stroke:#56607a;stroke-width:2.6}.rd.p{stroke:#3a4359;stroke-width:1.7}.rd.s{stroke:#2a3144;stroke-width:1.15}.rd.r{stroke:#1f2534;stroke-width:.9}.rd.q{stroke:#181e2b;stroke-width:.65}
+#streets.near .rd.q{stroke:#262e40;stroke-width:1.2}
 .zone-lc{fill:rgba(127,169,255,.05);stroke:rgba(127,169,255,.8);stroke-width:1.4;vector-effect:non-scaling-stroke}
 .ring{fill:none;stroke:rgba(236,238,243,.2);stroke-width:1;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
-.ctrls{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;z-index:2}
+.ctrls{user-select:none;-webkit-user-select:none;position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;z-index:2}
 .ctrls a,.ctrls button{min-height:40px;min-width:40px;border-radius:8px;border:1px solid var(--line2);background:rgba(11,14,22,.88);color:var(--fg);font:500 14px var(--ui);padding:8px 12px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
 .ctrls .z{display:flex;gap:6px}
 .status{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(11,14,22,.94);border:1px solid var(--line2);border-radius:10px;padding:16px 20px;max-width:360px;text-align:center;color:var(--fg2);z-index:3}
@@ -408,7 +408,7 @@ $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   const p=PTS.find(x=>x.id===b.dataset.id);if(!p)return;flyTo(p.x,p.y,7);showPoint(p)});
 
 /* ---------- pan and zoom ---------- */
-function apply(){$('vp').setAttribute('transform',`translate(${view.tx} ${view.ty}) scale(${view.k})`);const s=$('streets');s.style.display=$('lCalle').checked&&view.k>.42?'':'none';s.classList.toggle('near',view.k>3)}
+function apply(){$('vp').setAttribute('transform',`translate(${view.tx} ${view.ty}) scale(${view.k})`);const s=$('streets');s.style.display=$('lCalle').checked&&view.k>.25?'':'none';s.classList.toggle('near',view.k>3)}
 let raf=0;function changed(){apply();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 function fit(x0,y0,x1,y1){const W=box.clientWidth||800,H=box.clientHeight||600;const k=Math.min(W/(x1-x0),H/(y1-y0));view.k=k;view.tx=(W-(x1-x0)*k)/2-x0*k;view.ty=(H-(y1-y0)*k)/2-y0*k;changed()}
 function flyTo(x,y,k){const W=box.clientWidth,H=box.clientHeight;view.k=k;view.tx=W/2-x*k;view.ty=H/2-y*k;changed()}
