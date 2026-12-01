@@ -71,6 +71,21 @@ label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px;color:var(-
 .hint{font-size:13px;color:var(--mut);margin-top:6px}
 .match{border:1px solid var(--line2);border-radius:8px;padding:10px;margin-top:8px;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .err{color:var(--bad);font-size:14px;margin-top:10px}.hidden{display:none!important}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pills button{min-height:38px;padding:6px 12px;border-radius:999px;font-size:14px;color:var(--fg2)}
+.pills button[aria-pressed=true]{background:var(--blusoft);border-color:var(--blu);color:var(--fg)}
+.diag{border:1px solid var(--line2);border-radius:12px;padding:4px 14px 16px;margin-top:16px;background:var(--panel2)}
+.diag h3{margin-top:12px}.diag textarea{min-height:0}
+.prod{font-size:14px;color:var(--fg2);margin-top:6px}.prod b{color:var(--blu);font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--fg2);margin:6px 4px 0 0}
+.tag.alto{border-color:var(--ok);color:var(--ok)}.tag.medio{border-color:var(--mid);color:var(--mid)}.tag.bajo{color:var(--mut)}
+details.qa{margin-top:8px;font-size:14px}details.qa summary{cursor:pointer;color:var(--blu)}details.qa p{margin:6px 0 0}details.qa b{font-weight:500;color:var(--fg2);display:block}
+.story{font-size:17px;line-height:1.6;max-width:70ch;margin:18px 0 6px}
+.bars .br{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bars .bt{height:8px;border-radius:4px;background:var(--line)}.bars .bt i{display:block;height:100%;border-radius:4px;background:var(--blu)}
+.bars .bn{text-align:right;font-variant-numeric:tabular-nums;color:var(--fg2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.bars .br{grid-template-columns:minmax(0,1fr) 70px 34px}}
 .chip{display:inline-block;background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:4px 12px;font-size:14px;margin:12px 6px 0 0}
 .hist{margin-top:18px;border-top:1px solid var(--line)}
 .gate{max-width:520px;margin:18vh auto 0;padding:0 20px;text-align:center}.gate p{color:var(--fg2)}
@@ -97,7 +112,7 @@ label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px;color:var(-
   </div>
 </header>
 <nav class="wrap" id="nav">
-  <a href="#empresas" data-v="empresas">Empresas</a><a href="#visitas" data-v="visitas">Visitas</a><a href="#seguimiento" data-v="seguimiento">Seguimiento</a><a href="#areas" data-v="areas">Áreas</a><a href="#equipo" data-v="equipo" id="tabEquipo" class="hidden">Equipo</a>
+  <a href="#empresas" data-v="empresas">Empresas</a><a href="#visitas" data-v="visitas">Visitas</a><a href="#seguimiento" data-v="seguimiento">Seguimiento</a><a href="#resumen" data-v="resumen">Resumen</a><a href="#areas" data-v="areas">Áreas</a><a href="#equipo" data-v="equipo" id="tabEquipo" class="hidden">Equipo</a>
 </nav>
 <main class="wrap" style="padding-bottom:96px">
   <section id="v-empresas">
@@ -124,6 +139,23 @@ label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px;color:var(-
   <section id="v-seguimiento" class="hidden">
     <p class="note">Empresas cuya última visita quedó en proceso o para volver a llamar, ordenadas por la fecha de seguimiento. En rojo: fecha vencida.</p>
     <div class="list" id="seg"></div>
+  </section>
+  <section id="v-resumen" class="hidden">
+    <div class="bar">
+      <select id="rCuando"><option value="hoy">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="">Todo</option></select>
+      <select id="rPor"><option value="">Todo el equipo</option></select>
+      <button id="rCopy" type="button">Copiar resumen</button>
+    </div>
+    <p class="story" id="rStory"></p>
+    <div class="stats" id="rKpi" style="margin-bottom:28px"></div>
+    <div class="grid2">
+      <div><h3>Dónde pierden más tiempo</h3><p class="note" style="margin:6px 0 8px">Lo que los negocios dijeron en las visitas.</p><div class="bars" id="rDolor"></div></div>
+      <div><h3>Con qué trabajan hoy</h3><p class="note" style="margin:6px 0 8px">Cómo llevan hoy ese trabajo.</p><div class="bars" id="rHerr"></div></div>
+    </div>
+    <h3 style="margin-top:30px">Por vendedor</h3>
+    <table style="margin-top:8px"><thead><tr><th>Vendedor</th><th class="n">Visitas</th><th class="n">Vendió</th><th class="n">Proceso</th><th class="n">Volver</th><th class="n hidem">Interés alto</th></tr></thead><tbody id="rVend"></tbody></table>
+    <h3 style="margin-top:30px">Resumen de cada visita</h3>
+    <div id="rList" style="margin-bottom:30px"></div>
   </section>
   <section id="v-areas" class="hidden">
     <h2 style="margin-top:22px">Áreas registradas en campo</h2>
@@ -168,6 +200,18 @@ label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px;color:var(-
     <label for="nTel">Teléfono</label><input id="nTel" inputmode="tel" placeholder="09…">
     <div id="nDup"></div>
   </div>
+  <div class="diag" id="fDiag">
+    <h3>Diagnóstico</h3>
+    <div class="hint">Pregunte y anote lo que respondan. Con esto se arma la propuesta.</div>
+    <div class="prod" id="fProd"></div>
+    <div id="fQs"></div>
+    <label>¿Dónde pierden más tiempo? (toque todas las que apliquen)</label>
+    <div class="pills" id="fDolor"></div>
+    <label>¿Con qué lo llevan hoy?</label>
+    <div class="pills" id="fHerr"></div>
+    <label>Interés del cliente</label>
+    <div class="pills" id="fInt"></div>
+  </div>
   <label>Resultado</label>
   <div class="three"><button type="button" class="vendido" data-e="vendido" aria-pressed="false">Vendió</button><button type="button" class="proceso" data-e="proceso" aria-pressed="false">En proceso</button><button type="button" class="volver" data-e="volver" aria-pressed="false">Volver a llamar</button></div>
   <div id="fProx" class="hidden"><label for="fFecha">Próximo contacto</label><input type="date" id="fFecha"></div>
@@ -183,7 +227,8 @@ label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px;color:var(-
   <img id="fPrev" class="prev" alt="Vista previa de la foto">
   <div class="hint" id="fGps"></div>
   <label for="fCont">Con quién habló</label><input id="fCont" placeholder="Nombre y cargo">
-  <label for="fNotas">Notas</label><textarea id="fNotas" rows="3" placeholder="Qué pidió, objeciones, qué se ofreció"></textarea>
+  <label for="fNotas">Resumen de la visita</label><textarea id="fNotas" rows="4" placeholder="Cómo fue: qué le interesó, qué objeciones puso, qué se le ofreció y qué sigue"></textarea>
+  <label for="fMejora">¿Qué les haría el trabajo más eficiente? (su opinión o la suya)</label><textarea id="fMejora" rows="2" placeholder="Ej.: que los pacientes agenden solos por WhatsApp y les llegue recordatorio"></textarea>
   <div class="err" id="fErr"></div>
   <button class="pri" id="fSave" style="width:100%;margin-top:18px">Guardar visita</button>
 </form></dialog>
@@ -201,6 +246,27 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const digits=s=>String(s||'').replace(/\D/g,'').slice(-7);
 const ST={vendido:'Vendió',proceso:'En proceso',volver:'Volver a llamar'};
 const AREAS=['Los Ceibos','Ceibos Norte','Colinas de los Ceibos','Santa Cecilia','Av. del Bombero','Los Olivos','Bellavista','Miraflores','Urdesa','Kennedy','Vía a la Costa','Centro','Norte','Sur','Samborondón','Otra'];
+const QS={
+ 1:{p:'Asistente de WhatsApp con agenda y recordatorios',q:['¿Cómo agendan hoy las citas: llamada, WhatsApp, cuaderno?','¿Cuántos pacientes faltan a la semana sin avisar?','¿Quién contesta el WhatsApp fuera de horario?']},
+ 2:{p:'Asistente de WhatsApp para reservas y pedidos',q:['¿Cuántos mensajes de WhatsApp reciben al día?','¿Quién los contesta de noche o cuando el local está lleno?','¿Tienen una lista de sus clientes para enviarles promociones?']},
+ 3:{p:'Asistente de WhatsApp + portal para clientes, padres o estudiantes',q:['¿Cómo reciben hoy las citas o inscripciones?','¿Cuántas consultas se quedan sin respuesta?','¿Avisan a sus clientes cuando vence su membresía o matrícula?']},
+ 4:{p:'CRM de clientes + bot de WhatsApp',q:['¿Cómo llevan hoy el seguimiento de cada cliente o prospecto?','¿Cuántas veces al día les preguntan «¿cómo va lo mío?»?','¿Se les ha enfriado algún cliente por no darle seguimiento a tiempo?']},
+ 5:{p:'Portal de seguimiento de envíos + avisos por WhatsApp',q:['¿Cómo saben hoy sus clientes dónde está su carga?','¿Cuántas llamadas reciben al día preguntando por un envío?','¿Llevan la flota y las guías en Excel?']},
+ 6:{p:'CRM de clientes + catálogo y pedidos por WhatsApp',q:['¿Cuántos pedidos les llegan por WhatsApp?','¿Cómo los pasan al sistema o a bodega?','¿Llevan seguimiento de los clientes que dejaron de comprar?']},
+ 7:{p:'Diagnóstico Blu + taller de IA para el equipo',q:['¿Qué tarea repetitiva le quita más horas a su equipo cada semana?','¿Su equipo ya usa alguna herramienta de IA?','¿Dónde se pierde información entre áreas: ventas, bodega, contabilidad?']},
+ 8:{p:'Diagnóstico Blu + reportes y trazabilidad digital',q:['¿Cómo llegan hoy los reportes de campo o de planta a la oficina?','¿Cuánto tiempo les toma armar la trazabilidad que pide un cliente o una auditoría?','¿Las compras y órdenes se manejan por correo, WhatsApp o sistema?']}};
+const DOLORES=['Citas y agenda','WhatsApp sin responder','Cotizaciones','Pedidos','Inventario y bodega','Facturación y cobros','Seguimiento a clientes','Reportes','Redes sociales','Papeleo y Excel'];
+const HERR=['Cuaderno o papel','Excel','Solo WhatsApp','Sistema propio','Software comercial','Nada todavía'];
+const INT={alto:'Alto',medio:'Medio',bajo:'Bajo'};
+/* field businesses have no list: pick the closest list's questions by their line of business */
+function listaFor(r){if(r&&r.lista)return r.lista;const t=norm((r&&r.sector)||'');
+  if(/dent|medic|consult|clinic|hospital|laborator|farmac|veterin|salud|optic/.test(t))return 1;
+  if(/restaur|comida|cafe|panader|helad|bar|hotel|motel|hosped|desayun|pizz/.test(t))return 2;
+  if(/belleza|estetic|spa|peluq|barber|gimnas|deport|academ|colegio|educac|guarder|escuela|univers|artes marc/.test(t))return 3;
+  if(/inmobil|taller|automot|concesion|repuest|vulcaniz|abogad|segur|alquiler|lavador/.test(t))return 4;
+  if(/logist|transport|envio|courier/.test(t))return 5;
+  if(/tienda|market|supermerc|ferret|comercio|bazar|papeler|distribu|pintur|electr|comput|mueble|joyer|licor|bebida|ceramic|lavander|regalo/.test(t))return 6;
+  return 7}
 const fdt=new Intl.DateTimeFormat('es-EC',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fd=new Intl.DateTimeFormat('es-EC',{day:'numeric',month:'short'});
 let D=null,ROWS=[],BYID=new Map(),UBIC=new Map(),VIS=[],NUEVAS=[],LAST=new Map(),TEAM=[],ME=null,meId=null,isSocio=false,ACC={emails:[]},
@@ -282,6 +348,7 @@ async function refresh(){
     NUEVAS=Object.entries(n).map(([id,x])=>mapNueva(id,x));NUEVAS.forEach(r=>BYID.set(r.id,r));
     const ids=[...new Set(VIS.map(x=>x.por).filter(Boolean))];
     const vp=$('vPor'),k=vp.value;vp.innerHTML='<option value="">Todos los vendedores</option>';fill(vp,ids.map(i=>[i,nameOf(i)]));vp.value=k;
+    const rp=$('rPor'),k2=rp.value;rp.innerHTML='<option value="">Todo el equipo</option>';fill(rp,ids.map(i=>[i,nameOf(i)]));rp.value=k2;
     await signPhotos(VIS.slice(0,200).map(x=>x.foto).filter(Boolean));
     rebuild();
   }catch(e){console.warn(e)}
@@ -342,7 +409,7 @@ function render(){
    <div class="meta">${esc(r.sector)} · ${esc(areaOf(r)||r.zona)} · ${esc(listaTxt(r))}</div><div class="meta">${telHtml(r)}</div>${locHtml(r)}</div>${stamp(r.id)}
    ${r.off?`<div class="off">Ofrecer: ${esc(r.off)}</div>`:''}</div>`).join('')||($('fZona').value&&AREAS.includes($('fZona').value)?`<p class="note">Todavía no hay empresas registradas en ${esc($('fZona').value)}. Cada visita que se marque con esta área la agrega aquí.</p>`:(D?'<p class="note">Ninguna empresa con esos filtros.</p>':''));
   $('more').classList.toggle('hidden',f.length<=shown);
-  renderFeed();renderSeg();renderAreas();if(isSocio)renderTeam();
+  renderFeed();renderSeg();renderResumen();renderAreas();if(isSocio)renderTeam();
 }
 function renderFeed(){
   const es=$('vEstado').value,por=$('vPor').value,cu=$('vCuando').value;let min=0;
@@ -356,7 +423,12 @@ function visHtml(v){const c=compOf(v.cid),u=v.foto&&URLS.get(v.foto);
   <div><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h3 class="lnk" data-id="${esc(v.cid)}" style="cursor:pointer">${esc(c.nombre)}</h3><span class="stamp s-${esc(v.estado)}">${esc(ST[v.estado]||'')}</span></div>
   <div class="meta">${esc(nameOf(v.por))} · ${fdt.format(v.en)} · ${esc(v.area||'')}</div>
   <p>${esc(v.dir||'')}${maps?' · '+maps:''}</p>${v.contacto?`<p class="meta">Habló con ${esc(v.contacto)}</p>`:''}${v.notas?`<p>${esc(v.notas)}</p>`:''}
-  ${v.prox?`<p class="meta">Próximo contacto: ${esc(v.prox)}</p>`:''}</div></div>`}
+  ${v.prox?`<p class="meta">Próximo contacto: ${esc(v.prox)}</p>`:''}${diagHtml(v)}</div></div>`}
+function diagHtml(v){const d=v.diag||{};let h='';
+  if(d.interes||(d.dolores||[]).length)h+='<div>'+(d.interes?`<span class="tag ${esc(d.interes)}">Interés ${esc((INT[d.interes]||d.interes).toLowerCase())}</span>`:'')+(d.dolores||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')+'</div>';
+  const qa=(d.preguntas||[]),he=d.herramientas||[];
+  if(qa.length||he.length||v.mejora)h+=`<details class="qa"><summary>Diagnóstico</summary>${qa.map(x=>`<p><b>${esc(x.p)}</b>${esc(x.r)}</p>`).join('')}${he.length?`<p><b>Con qué lo llevan hoy</b>${esc(he.join(', '))}</p>`:''}${v.mejora?`<p><b>Qué les haría más eficientes</b>${esc(v.mejora)}</p>`:''}</details>`;
+  return h}
 function renderSeg(){
   const today=new Date().toISOString().slice(0,10);
   const s=[...LAST.values()].filter(v=>v.estado!=='vendido').sort((a,b)=>(a.prox||'9')<(b.prox||'9')?-1:1);
@@ -387,14 +459,45 @@ $('team').addEventListener('change',async e=>{
 });
 function alertErr(t){const b=$('dataErr');b.textContent=t}
 
+/* ---------- resumen: how the field work went ---------- */
+let STORY='';
+function renderResumen(){
+  const cu=$('rCuando').value,por=$('rPor').value;let min=0,per='en total';
+  if(cu==='hoy'){const t=new Date();t.setHours(0,0,0,0);min=+t;per='hoy'}else if(cu){min=Date.now()-(+cu)*864e5;per='en los últimos '+cu+' días'}
+  const V=VIS.filter(v=>v.en>=min&&(!por||v.por===por)),n=V.length,pct=x=>n?Math.round(100*x/n):0;
+  const cnt={vendido:0,proceso:0,volver:0};V.forEach(v=>cnt[v.estado]++);
+  const neg=new Set(V.map(v=>v.cid)).size,quien=por?nameOf(por):'El equipo';
+  const tally=f=>{const m=new Map();V.forEach(v=>((v.diag||{})[f]||[]).forEach(x=>m.set(x,(m.get(x)||0)+1)));return[...m].sort((a,b)=>b[1]-a[1])};
+  const dol=tally('dolores'),her=tally('herramientas'),alto=V.filter(v=>(v.diag||{}).interes==='alto');
+  const areas=[...new Set(V.map(v=>v.area).filter(Boolean))];
+  if(!n)STORY=`${quien} no tiene visitas registradas ${per}.`;
+  else{
+    STORY=`${quien} visitó ${neg} ${neg===1?'negocio':'negocios'} ${per}${areas.length?' en '+areas.slice(0,3).join(', ')+(areas.length>3?' y otras áreas':''):''}. `+
+      `${cnt.vendido} ${cnt.vendido===1?'compró':'compraron'}, ${cnt.proceso} ${cnt.proceso===1?'quedó':'quedaron'} en proceso y ${cnt.volver} ${cnt.volver===1?'pide':'piden'} otra llamada. `+
+      (dol.length?`El problema más repetido fue «${dol[0][0]}» (${dol[0][1]} de ${n} visitas)${dol[1]?', seguido de «'+dol[1][0]+'»':''}. `:'Todavía no se anotaron problemas en el diagnóstico. ')+
+      (her.length?`La mayoría lo lleva con ${her[0][0].toLowerCase()}. `:'')+
+      (alto.length?`Mostraron interés alto: ${alto.slice(0,4).map(v=>compOf(v.cid).nombre).join(', ')}${alto.length>4?' y '+(alto.length-4)+' más':''}.`:'');
+  }
+  $('rStory').textContent=STORY;
+  $('rKpi').innerHTML=[['',n,'Visitas'],['ok',cnt.vendido,'Vendió · '+pct(cnt.vendido)+'%'],['mid',cnt.proceso,'En proceso · '+pct(cnt.proceso)+'%'],['bad',cnt.volver,'Volver a llamar · '+pct(cnt.volver)+'%']].map(([c,v,t])=>`<div class="stat ${c}"><b>${v}</b><span>${esc(t)}</span></div>`).join('');
+  const bars=(list,el)=>{const max=list.length?list[0][1]:1;$(el).innerHTML=list.map(([k,c])=>`<div class="br"><span>${esc(k)}</span><span class="bt"><i style="width:${Math.round(100*c/max)}%"></i></span><span class="bn">${c}</span></div>`).join('')||'<p class="note">Sin datos todavía.</p>'};
+  bars(dol,'rDolor');bars(her,'rHerr');
+  const pv=new Map();V.forEach(v=>{const o=pv.get(v.por)||{n:0,vendido:0,proceso:0,volver:0,alto:0};o.n++;o[v.estado]++;if((v.diag||{}).interes==='alto')o.alto++;pv.set(v.por,o)});
+  $('rVend').innerHTML=[...pv].sort((a,b)=>b[1].n-a[1].n).map(([id,o])=>`<tr><td>${esc(nameOf(id))}</td><td class="n">${o.n}</td><td class="n">${o.vendido}</td><td class="n">${o.proceso}</td><td class="n">${o.volver}</td><td class="n hidem">${o.alto}</td></tr>`).join('')||'<tr><td colspan="6" class="meta">Sin visitas en este periodo.</td></tr>';
+  $('rList').innerHTML=V.map(v=>{const c=compOf(v.cid);return `<div class="row" data-id="${esc(v.cid)}"><div><div class="nm">${esc(c.nombre)}</div><div class="meta">${esc(nameOf(v.por))} · ${fdt.format(v.en)} · ${esc(v.area||'')}</div>${v.notas?`<p style="margin:6px 0 0">${esc(v.notas)}</p>`:''}${v.mejora?`<p class="meta" style="margin:4px 0 0">Para ser más eficientes: ${esc(v.mejora)}</p>`:''}</div><span class="stamp s-${esc(v.estado)}">${esc(ST[v.estado])}</span></div>`}).join('')||'<p class="note">Sin visitas en este periodo.</p>';
+}
+$('rCopy').addEventListener('click',async()=>{const cu=$('rCuando');const lines=[STORY,'',...[...$('rList').querySelectorAll('.row')].slice(0,30).map(r=>'• '+r.innerText.replace(/\n+/g,' · '))];
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('rCopy').textContent='Copiado'}catch(e){$('rCopy').textContent='No se pudo copiar'}setTimeout(()=>$('rCopy').textContent='Copiar resumen',2000)});
+
 /* ---------- routing ---------- */
-const VIEWS=['empresas','visitas','seguimiento','areas','equipo'];
+const VIEWS=['empresas','visitas','seguimiento','resumen','areas','equipo'];
 function route(){let v=(location.hash||'#empresas').slice(1);if(!VIEWS.includes(v)||(v==='equipo'&&!isSocio))v='empresas';
   VIEWS.forEach(s=>$('v-'+s).classList.toggle('hidden',s!==v));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 addEventListener('hashchange',route);
 ['q','fZona','fLista','fSector','fEstado'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
 ['vEstado','vPor','vCuando'].forEach(i=>$(i).addEventListener('input',renderFeed));
+['rCuando','rPor'].forEach(i=>$(i).addEventListener('input',renderResumen));
 $('more').onclick=()=>{shown+=60;render()};
 document.addEventListener('click',e=>{
   const row=e.target.closest('.row,.lnk');if(row&&!e.target.closest('a')){openDet(row.dataset.id);return}
@@ -417,13 +520,20 @@ function openForm(r){$('frm').reset();sel=null;estado='';fotoBlob=null;gps=null;
   document.querySelectorAll('.three button').forEach(b=>b.setAttribute('aria-pressed','false'));$('fProx').classList.add('hidden');
   if(r)pick(r);else{$('fEmp').classList.remove('hidden');$('fSel').classList.add('hidden');$('fNueva').classList.add('hidden')}
   $('fArea').value=r&&areaOf(r)&&AREAS.includes(areaOf(r))?areaOf(r):'Los Ceibos';
-  askGeo();$('dForm').showModal()}
+  buildDiag(r);askGeo();$('dForm').showModal()}
+function pills(el,opts,multi){el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${esc(v)}" aria-pressed="false">${esc(t)}</button>`).join('');el.dataset.multi=multi?'1':''}
+function pillVals(el){return[...el.querySelectorAll('button[aria-pressed=true]')].map(b=>b.dataset.v)}
+document.addEventListener('click',e=>{const b=e.target.closest('.pills button');if(!b)return;const el=b.parentNode;if(el.dataset.multi)b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));else el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+function buildDiag(r){const L=QS[listaFor(r)]||QS[7];$('fDiag').dataset.l=listaFor(r);
+  $('fProd').innerHTML='Producto a ofrecer: <b>'+esc(L.p)+'</b>';
+  $('fQs').innerHTML=L.q.map((q,i)=>`<label for="fQ${i}">${esc(q)}</label><textarea id="fQ${i}" rows="2" data-q="${esc(q)}"></textarea>`).join('');
+  pills($('fDolor'),DOLORES.map(d=>[d,d]),true);pills($('fHerr'),HERR.map(d=>[d,d]),true);pills($('fInt'),Object.entries(INT),false)}
 /* the Consola is a normal web page, so the phone can share its position */
 function askGeo(){$('fGeoHint').textContent='';if(!navigator.geolocation)return;
   $('fGeoHint').textContent='Tomando la ubicación del teléfono…';
   navigator.geolocation.getCurrentPosition(p=>{gps={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),src:'telefono',acc:Math.round(p.coords.accuracy)};$('fGeoHint').textContent='Ubicación del teléfono guardada (±'+gps.acc+' m).'},
     ()=>{$('fGeoHint').textContent='Sin permiso de ubicación: escriba la dirección. Si la foto trae GPS, se usa ese.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
-function pick(r){sel=r;$('fEmp').classList.add('hidden');$('fNueva').classList.add('hidden');$('fSel').classList.remove('hidden');$('fSelN').textContent=r.nombre+' · '+r.sector}
+function pick(r){sel=r;if($('dForm').open&&String(listaFor(r))!==$('fDiag').dataset.l)buildDiag(r);$('fEmp').classList.add('hidden');$('fNueva').classList.add('hidden');$('fSel').classList.remove('hidden');$('fSelN').textContent=r.nombre+' · '+r.sector}
 $('fCambiar').onclick=()=>{sel=null;$('fSel').classList.add('hidden');$('fEmp').classList.remove('hidden');$('fBus').focus()};
 function matches(name,tel){const k=norm(name),d=digits(tel);if(k.length<3&&d.length<7)return[];
   return allRows().filter(r=>(k.length>=3&&r.k.includes(k))||(d.length===7&&r.d===d)).slice(0,5)}
@@ -433,6 +543,7 @@ $('fBus').addEventListener('input',()=>{const v=$('fBus').value.trim();const m=m
   $('fNueva').classList.add('hidden')});
 $('fRes').addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){pick(BYID.get(p.dataset.pick));return}
   if(e.target.id==='nuevaBtn'){$('fNueva').classList.remove('hidden');$('fRes').innerHTML='';$('nRubro').focus()}});
+$('nRubro').addEventListener('change',()=>{const r={lista:0,sector:$('nRubro').value};if(String(listaFor(r))!==$('fDiag').dataset.l)buildDiag(r)});
 $('nTel').addEventListener('input',()=>{const d=digits($('nTel').value);const m=d.length===7?allRows().filter(r=>r.d===d).slice(0,3):[];
   $('nDup').innerHTML=m.map(r=>`<div class="match"><span>Ese número ya está en las listas: <b>${esc(r.nombre)}</b></span><button type="button" data-pick2="${esc(r.id)}">Usar esa</button></div>`).join('')});
 $('nDup').addEventListener('click',e=>{const p=e.target.closest('[data-pick2]');if(p)pick(BYID.get(p.dataset.pick2))});
@@ -462,6 +573,7 @@ $('frm').addEventListener('submit',async e=>{e.preventDefault();const err=$('fEr
   if(!estado)return err.textContent='Marque el resultado de la visita.';
   if(!$('fDir').value.trim())return err.textContent='Escriba dónde estuvo.';
   if(!fotoBlob)return err.textContent='Falta la foto del local.';
+  if($('fNotas').value.trim().length<15)return err.textContent='Escriba el resumen de la visita (dos o tres líneas).';
   const btn=$('fSave');btn.disabled=true;btn.textContent='Subiendo foto…';
   try{
     const path='ruta/fotos/'+new Date().toISOString().slice(0,10)+'/'+newId()+'.jpg';
@@ -473,7 +585,8 @@ $('frm').addEventListener('submit',async e=>{e.preventDefault();const err=$('fEr
       await setDoc('nuevas',id,{nombre:nombreNuevo,rubro:$('nRubro').value.trim(),tel:$('nTel').value.trim(),area,dir:$('fDir').value.trim(),por:meId,en:Date.now()})}
     const maps=$('fMaps').value.trim();
     await setDoc('visitas',newId(),{cid,estado,area,dir:$('fDir').value.trim(),maps:/^https:\/\//.test(maps)?maps:'',lat:gps?gps.lat:null,lng:gps?gps.lng:null,gpsFuente:gps?gps.src:'',
-      foto:path,contacto:$('fCont').value.trim(),notas:$('fNotas').value.trim(),prox:estado==='vendido'?'':$('fFecha').value,por:meId,en:Date.now()});
+      foto:path,contacto:$('fCont').value.trim(),notas:$('fNotas').value.trim(),mejora:$('fMejora').value.trim(),
+      diag:{lista:+$('fDiag').dataset.l||7,preguntas:[...$('fQs').querySelectorAll('textarea')].map(t=>({p:t.dataset.q,r:t.value.trim()})).filter(x=>x.r),dolores:pillVals($('fDolor')),herramientas:pillVals($('fHerr')),interes:pillVals($('fInt'))[0]||''},prox:estado==='vendido'?'':$('fFecha').value,por:meId,en:Date.now()});
     $('dForm').close();await refresh();location.hash='visitas';$('vCuando').value='hoy';renderFeed();
   }catch(x){err.textContent='No se pudo guardar ('+((x&&(x.message||x.code))||'error')+'). Intente de nuevo.'}
   finally{btn.disabled=false;btn.textContent='Guardar visita'}});
