@@ -908,6 +908,7 @@ kbd{font-family:var(--f-ui);font-size:10.5px;letter-spacing:.04em;padding:1px 6p
       <div class="brand"><div class="eyebrow">Consola</div><div class="mark">Operativa</div></div>
       <nav id="nav" style="display:grid;gap:2px"></nav>
       <a class="nav-btn" id="ordenLink" href="orden.html" style="display:none;text-decoration:none"><span>Order of the Day</span></a>
+      <a class="nav-btn" id="rutaLink" href="ruta.html" style="display:none;text-decoration:none"><span>Ruta de campo</span></a>
       <div class="spacer"></div>
       <button class="nav-btn" id="fontBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 9.5 5h1L16 19M6.5 14h7M17 19l2.5-6.5L22 19M18 17h3"/></svg><span>Tipografía</span></button>
       <div class="mode" id="mode"></div>
@@ -922,6 +923,8 @@ kbd{font-family:var(--f-ui);font-size:10.5px;letter-spacing:.04em;padding:1px 6p
 </div>
 
 <a id="ordenFab" href="orden.html" aria-label="Order of the Day">Order of the Day</a>
+<a id="rutaFab" href="ruta.html" aria-label="Ruta de campo">Ruta de campo</a>
+<style>#rutaFab{display:none;position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:60;align-items:center;height:42px;padding:0 16px;border-radius:999px;background:#7FA9FF;color:#06101f;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}#rutaFab.up{bottom:calc(122px + env(safe-area-inset-bottom,0px))}@media (max-width:760px){#rutaFab.on{display:flex}}</style>
 <style>#ordenFab{display:none;position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:60;align-items:center;height:42px;padding:0 16px;border-radius:999px;background:#0d1622;color:#a9d8fb;border:1px solid rgba(169,216,251,.35);font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media (max-width:760px){#ordenFab.on{display:flex}}</style>
 <div id="scrim"></div>
 <aside id="drawer" aria-hidden="true"></aside>
@@ -1009,6 +1012,8 @@ var RF = window.RF = { gain:1, target:0 };
 <script>
 /* Private page link: shown only to the signed-in account that has its own rows in private_records. */
 (function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.from("private_records").select("id").limit(1).then(function(r){if(!r.error&&r.data&&r.data.length){var a=document.getElementById("ordenLink");if(a)a.style.display="";var f=document.getElementById("ordenFab");if(f)f.className="on";}});}).catch(function(){});})();
+/* Ruta de campo link: socios always; empleados only when a socio switched it on in Ruta de campo → Equipo. */
+(function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.auth.getSession().then(function(s){var em=s&&s.data&&s.data.session?String(s.data.session.user.email).toLowerCase():"";return window.__sb.from("records").select("data").eq("col","ruta_config").eq("id","acceso").maybeSingle().then(function(r){var list=(r&&r.data&&r.data.data&&r.data.data.emails)||[];if(window.BLU_ROLE!=="socio"&&list.indexOf(em)<0)return;var a=document.getElementById("rutaLink");if(a)a.style.display="";var f=document.getElementById("rutaFab");if(f){var o=document.getElementById("ordenFab");f.className="on"+(o&&o.className==="on"?" up":"");}});});}).catch(function(){});})();
 </script>
 
 

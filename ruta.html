@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ruta de campo · Consola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field logbook inside the Consola — quiet, exact, nothing decorative.
+   IDEA: the salesperson's hoja de ruta: a ruled route sheet with stamped outcomes.
+   PICTURE: the working list itself; outcome stamps carry the only colour.
+   COLOUR and TYPE: the Consola's night palette (void, glass, Blu blue); Libre Caslon Display titles, Hanken Grotesk body.
+   LAYOUT: one column on a phone; list + filters; sheets slide up for detail and the visit form. */
+:root{color-scheme:dark;--void:#040508;--panel:#0b0e16;--panel2:#121622;--line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.16);--fg:#ECEEF3;--fg2:#B8BECB;--mut:#7D8496;--blu:#7FA9FF;--blusoft:rgba(127,169,255,.14);--ok:#62C493;--mid:#E3B45C;--bad:#E5604E;--disp:'Libre Caslon Display','Big Caslon',Georgia,serif;--ui:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--void);color:var(--fg);font:15px/1.5 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}h3{font-size:19px}
+a{color:var(--blu)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:calc(22px + env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.top a{color:var(--mut);text-decoration:none}.top a:hover{color:var(--fg)}
+.sub{color:var(--mut);font-size:14px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0 0}
+.stat{background:var(--panel);padding:12px 14px}.stat b{display:block;font:400 30px/1 var(--disp)}.stat span{font-size:13px;color:var(--mut)}
+.stat.ok b{color:var(--ok)}.stat.mid b{color:var(--mid)}.stat.bad b{color:var(--bad)}
+nav{display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;background:rgba(4,5,8,.92);backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid var(--line)}
+nav a{flex:none;padding:14px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:2px solid transparent}
+nav a.on{color:var(--fg);border-color:var(--blu)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--fg)}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+select option,select optgroup{background:var(--panel2)}
+.bar input[type=search]{flex:1 1 260px}.bar select{flex:1 1 150px;width:auto}
+:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--blu);color:#06101f;border-color:var(--blu);font-weight:600}
+.count{font-size:14px;color:var(--mut);padding-bottom:8px}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:rgba(255,255,255,.03)}
+.nm{font-weight:600}.meta{font-size:14px;color:var(--mut)}.off{font-size:13px;color:var(--mut);grid-column:1/-1}
+.tel{white-space:nowrap}.wa{color:var(--ok);font-weight:600;text-decoration:none}
+.stamp{align-self:start;font-size:12px;font-weight:600;padding:3px 8px;border:1.5px solid currentColor;border-radius:3px;white-space:nowrap}
+.s-vendido{color:var(--ok)}.s-proceso{color:var(--mid)}.s-volver{color:var(--bad)}.s-none{color:var(--mut);border-style:dashed}
+.more{margin:16px 0 40px;width:100%}
+.fab{position:fixed;right:max(4vw,16px);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:12px 22px}
+.vis{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.vis img,.vis .ph{width:96px;height:96px;object-fit:cover;border-radius:6px;background:var(--panel2);display:block}
+.vis p{margin:6px 0 0;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mut);font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr[data-z],tbody tr[data-s]{cursor:pointer}tbody tr[data-z]:hover,tbody tr[data-s]:hover{background:rgba(255,255,255,.03)}
+.note{font-size:14px;color:var(--mut);margin:10px 0 24px;max-width:70ch}
+.late{color:var(--bad);font-weight:600}
+dialog{border:1px solid var(--line2);padding:0;width:min(640px,100vw);max-height:92vh;border-radius:14px 14px 0 0;margin:auto auto 0;background:var(--panel);color:var(--fg)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.sh{padding:20px max(4vw,18px) calc(28px + env(safe-area-inset-bottom,0px))}.shh{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:14px}
+.x{min-width:44px;padding:0;font-size:22px;line-height:1}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px;color:var(--fg2)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.three button{font-weight:600;padding:10px 6px;line-height:1.2}
+.three button[aria-pressed=true].vendido{background:var(--ok);color:#04130b;border-color:var(--ok)}
+.three button[aria-pressed=true].proceso{background:var(--mid);color:#1c1300;border-color:var(--mid)}
+.three button[aria-pressed=true].volver{background:var(--bad);color:#1f0603;border-color:var(--bad)}
+.prev{margin-top:10px;max-width:100%;max-height:240px;border-radius:8px;display:none}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.match{border:1px solid var(--line2);border-radius:8px;padding:10px;margin-top:8px;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.err{color:var(--bad);font-size:14px;margin-top:10px}.hidden{display:none!important}
+.chip{display:inline-block;background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:4px 12px;font-size:14px;margin:12px 6px 0 0}
+.hist{margin-top:18px;border-top:1px solid var(--line)}
+.gate{max-width:520px;margin:18vh auto 0;padding:0 20px;text-align:center}.gate p{color:var(--fg2)}
+.box{border:1px solid var(--line2);border-radius:12px;padding:18px;margin:18px 0;background:var(--panel)}
+.who{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.sw input{width:22px;height:22px;min-height:0;accent-color:var(--blu)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.vis{grid-template-columns:72px minmax(0,1fr)}.vis img,.vis .ph{width:72px;height:72px}table{font-size:13px}.hidem{display:none}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="gate" class="gate"><h2>Ruta de campo</h2><p id="gateMsg">Verificando su acceso…</p><p><a href="./">Volver a la Consola</a></p></div>
+
+<div id="appRoot" class="hidden">
+<header class="wrap">
+  <div class="top"><a href="./">← Consola Operativa</a><span id="who"></span></div>
+  <h1>Ruta de campo</h1>
+  <div class="sub">Agencia Blu · visitas a pie</div>
+  <div class="stats">
+    <div class="stat"><b id="kHoy">0</b><span>Visitas hoy</span></div>
+    <div class="stat ok"><b id="kV">0</b><span>Vendió</span></div>
+    <div class="stat mid"><b id="kP">0</b><span>En proceso</span></div>
+    <div class="stat bad"><b id="kR">0</b><span>Volver a llamar</span></div>
+  </div>
+</header>
+<nav class="wrap" id="nav">
+  <a href="#empresas" data-v="empresas">Empresas</a><a href="#visitas" data-v="visitas">Visitas</a><a href="#seguimiento" data-v="seguimiento">Seguimiento</a><a href="#areas" data-v="areas">Áreas</a><a href="#equipo" data-v="equipo" id="tabEquipo" class="hidden">Equipo</a>
+</nav>
+<main class="wrap" style="padding-bottom:96px">
+  <section id="v-empresas">
+    <div id="noData" class="box hidden"></div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Buscar nombre, teléfono o representante">
+      <select id="fZona"><option value="">Todas las áreas</option></select>
+      <select id="fLista"><option value="">Todas las listas</option></select>
+      <select id="fSector"><option value="">Todos los sectores</option></select>
+      <select id="fEstado"><option value="">Cualquier estado</option><option value="none">Sin visitar</option><option value="vendido">Vendió</option><option value="proceso">En proceso</option><option value="volver">Volver a llamar</option></select>
+    </div>
+    <div class="count" id="cnt">Cargando las listas…</div>
+    <div class="list" id="list"></div>
+    <button class="more hidden" id="more">Mostrar más</button>
+  </section>
+  <section id="v-visitas" class="hidden">
+    <div class="bar">
+      <select id="vEstado"><option value="">Todos los estados</option><option value="vendido">Vendió</option><option value="proceso">En proceso</option><option value="volver">Volver a llamar</option></select>
+      <select id="vPor"><option value="">Todos los vendedores</option></select>
+      <select id="vCuando"><option value="hoy">Hoy</option><option value="7">Últimos 7 días</option><option value="">Todo</option></select>
+    </div>
+    <div id="feed"></div>
+  </section>
+  <section id="v-seguimiento" class="hidden">
+    <p class="note">Empresas cuya última visita quedó en proceso o para volver a llamar, ordenadas por la fecha de seguimiento. En rojo: fecha vencida.</p>
+    <div class="list" id="seg"></div>
+  </section>
+  <section id="v-areas" class="hidden">
+    <h2 style="margin-top:22px">Áreas registradas en campo</h2>
+    <p class="note">Incluye los negocios ubicados en Los Ceibos a partir de OpenStreetMap y fuentes públicas, más cada visita: el área que marca el vendedor queda asignada a la empresa.</p>
+    <table><thead><tr><th>Área</th><th class="n">Empresas</th><th class="n">Vendió</th><th class="n">Proceso</th><th class="n">Volver</th></tr></thead><tbody id="tCampo"></tbody></table>
+    <h2 style="margin-top:36px">Zonas de las listas</h2>
+    <p class="note">Zona tal como viene en las listas de llamadas. Las listas no traen dirección.</p>
+    <table><thead><tr><th>Zona</th><th class="n">Empresas</th><th class="n hidem">Con WhatsApp</th><th class="n">Visitadas</th><th class="n">Vendió</th></tr></thead><tbody id="tZona"></tbody></table>
+    <h2 style="margin-top:36px">Por sector</h2>
+    <table style="margin-bottom:40px"><thead><tr><th>Sector</th><th class="n">Empresas</th><th class="n">Visitadas</th><th class="n">Vendió</th></tr></thead><tbody id="tSector"></tbody></table>
+  </section>
+  <section id="v-equipo" class="hidden">
+    <h2 style="margin-top:22px">Quién usa la Ruta de campo</h2>
+    <p class="note">Los socios la ven siempre. Marque a los empleados que deben verla en su cuenta de la Consola. Las personas se agregan primero en Consola → Accesos.</p>
+    <div id="team"></div>
+    <div class="box">
+      <h3>Listas de empresas</h3>
+      <p class="note" id="dataInfo" style="margin-bottom:12px"></p>
+      <label for="dataFile">Reemplazar las listas (archivo ruta-empresas.json)</label>
+      <input type="file" id="dataFile" accept="application/json,.json">
+      <div class="err" id="dataErr"></div>
+    </div>
+  </section>
+  <p class="note" style="margin-top:40px">Ubicaciones de negocios de Los Ceibos: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL) y fuentes públicas. Verifique cada dato en campo.</p>
+</main>
+<button class="pri fab" id="fab">Registrar visita</button>
+</div>
+
+<dialog id="dDet"><div class="sh"><div class="shh"><div><h2 id="detN"></h2><div class="meta" id="detM"></div></div><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <div id="detB"></div><button class="pri" id="detGo" style="width:100%;margin-top:18px">Registrar visita a esta empresa</button><div class="hist" id="detH"></div></div></dialog>
+
+<dialog id="dForm"><form class="sh" id="frm" novalidate><div class="shh"><h2>Registrar visita</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></div>
+  <div id="fEmp">
+    <label for="fBus">Empresa</label>
+    <input id="fBus" placeholder="Busque en las listas o escriba un negocio nuevo" autocomplete="off">
+    <div id="fRes"></div>
+  </div>
+  <div id="fSel" class="hidden"><div class="chip" id="fSelN"></div><button type="button" id="fCambiar" style="margin-top:10px">Cambiar</button></div>
+  <div id="fNueva" class="hidden">
+    <div class="hint">Negocio que no está en las listas. Se agrega como empresa de campo.</div>
+    <label for="nRubro">Rubro</label><input id="nRubro" placeholder="Ej.: dentista, cafetería, ferretería">
+    <label for="nTel">Teléfono</label><input id="nTel" inputmode="tel" placeholder="09…">
+    <div id="nDup"></div>
+  </div>
+  <label>Resultado</label>
+  <div class="three"><button type="button" class="vendido" data-e="vendido" aria-pressed="false">Vendió</button><button type="button" class="proceso" data-e="proceso" aria-pressed="false">En proceso</button><button type="button" class="volver" data-e="volver" aria-pressed="false">Volver a llamar</button></div>
+  <div id="fProx" class="hidden"><label for="fFecha">Próximo contacto</label><input type="date" id="fFecha"></div>
+  <label for="fArea">Área</label>
+  <select id="fArea"></select>
+  <label for="fDir">Dónde estuvo (dirección o referencia)</label>
+  <input id="fDir" placeholder="Ej.: Av. del Bombero km 6.5, local 4, junto a la farmacia">
+  <div class="hint" id="fGeoHint"></div>
+  <label for="fMaps">Ubicación de Google Maps (opcional)</label>
+  <input id="fMaps" inputmode="url" placeholder="Pegue el enlace de 'Compartir ubicación'">
+  <label for="fFoto">Foto del local</label>
+  <input type="file" id="fFoto" accept="image/*" capture="environment">
+  <img id="fPrev" class="prev" alt="Vista previa de la foto">
+  <div class="hint" id="fGps"></div>
+  <label for="fCont">Con quién habló</label><input id="fCont" placeholder="Nombre y cargo">
+  <label for="fNotas">Notas</label><textarea id="fNotas" rows="3" placeholder="Qué pidió, objeciones, qué se ofreció"></textarea>
+  <div class="err" id="fErr"></div>
+  <button class="pri" id="fSave" style="width:100%;margin-top:18px">Guardar visita</button>
+</form></dialog>
+
+<script src="supabase.js"></script>
+<script>
+{
+'use strict';
+/* ---------- Supabase: Consola session, shared team records, private files ---------- */
+const sb=window.supabase.createClient('https://iodljeikkzwiozbslmku.supabase.co','sb_publishable_s8HXMYPEyrjMnexrhRA0JA_vldoiYk3',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const DATA_PATH='ruta/empresas-v1.json';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\b(s\.?a\.?s?|cia|ltda|c\.?a)\b\.?/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const digits=s=>String(s||'').replace(/\D/g,'').slice(-7);
+const ST={vendido:'Vendió',proceso:'En proceso',volver:'Volver a llamar'};
+const AREAS=['Los Ceibos','Ceibos Norte','Colinas de los Ceibos','Santa Cecilia','Av. del Bombero','Los Olivos','Bellavista','Miraflores','Urdesa','Kennedy','Vía a la Costa','Centro','Norte','Sur','Samborondón','Otra'];
+const fdt=new Intl.DateTimeFormat('es-EC',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fd=new Intl.DateTimeFormat('es-EC',{day:'numeric',month:'short'});
+let D=null,ROWS=[],BYID=new Map(),UBIC=new Map(),VIS=[],NUEVAS=[],LAST=new Map(),TEAM=[],ME=null,meId=null,isSocio=false,ACC={emails:[]},
+  names={},shown=60,cur=null,estado='',fotoBlob=null,gps=null,sel=null,URLS=new Map(),cache={},writing=0;
+
+function gate(t){$('gateMsg').textContent=t}
+function never(){return new Promise(()=>{})}
+
+/* records table: {col,id,data}; row-level security admits the team only */
+function loadCol(col){return sb.from('records').select('id,data').eq('col',col).limit(10000).then(r=>{if(r.error)throw r.error;const m={};r.data.forEach(x=>m[x.id]=x.data);cache[col]=m;return m})}
+function setDoc(col,id,data){(cache[col]=cache[col]||{})[id]=data;writing++;return sb.from('records').upsert({col,id,data}).then(r=>{writing--;if(r.error)throw r.error},e=>{writing--;throw e})}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+/* ---------- start ---------- */
+(async()=>{
+  const s=(await sb.auth.getSession()).data.session;
+  if(!s){location.replace('./');return never()}
+  const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(a&&a.data&&a.data.nextLevel==='aal2'&&a.data.currentLevel!=='aal2'){location.replace('./');return never()}
+  const t=await sb.rpc('is_team');
+  if(t.error||!t.data){gate('La Ruta de campo es solo para el equipo de Blu.');return}
+  const email=s.user.email.toLowerCase();
+  const tm=await sb.from('team_members').select('email,nombre,legacy_id,rol');
+  TEAM=tm.data||[];ME=TEAM.find(x=>x.email===email)||{email,nombre:'',rol:'socio'};
+  isSocio=ME.rol!=='empleado';meId=ME.legacy_id||ME.email;
+  TEAM.forEach(x=>names[x.legacy_id||x.email]=x.nombre||x.email);
+  try{const c=await loadCol('ruta_config');ACC=c.acceso||{emails:[]}}catch(e){ACC={emails:[]}}
+  if(!isSocio&&!(ACC.emails||[]).includes(email)){gate('Su cuenta todavía no tiene la Ruta de campo. Pídale a un socio que se la active.');return}
+  $('gate').remove();$('appRoot').classList.remove('hidden');
+  $('who').textContent=(ME.nombre||email);
+  if(isSocio)$('tabEquipo').classList.remove('hidden');
+  route();fill($('fArea'),AREAS.map(a=>[a,a]));
+  loadData();subscribe();
+})().catch(e=>{console.warn(e);gate('No hay conexión con el servidor. Recargue la página.')});
+
+/* ---------- the lists (private file, team only) ---------- */
+async function loadData(){
+  const r=await sb.storage.from('files').download(DATA_PATH);
+  if(r.error){D=null;showNoData();return}
+  try{useData(JSON.parse(await r.data.text()))}catch(e){D=null;showNoData()}
+}
+function showNoData(){
+  $('cnt').textContent='';
+  const b=$('noData');b.classList.remove('hidden');
+  b.innerHTML=isSocio?'<h3>Falta cargar las listas</h3><p class="note">Vaya a la pestaña <a href="#equipo">Equipo</a> y cargue el archivo ruta-empresas.json. Queda guardado en el almacenamiento privado de la Consola, visible solo para el equipo.</p>':'<h3>Las listas todavía no están cargadas</h3><p class="note">Pídale a un socio que las cargue. Mientras tanto puede registrar visitas a negocios nuevos.</p>';
+  rebuild();
+}
+function useData(j){
+  D=j;$('noData').classList.add('hidden');
+  ROWS=j.rows.map(r=>({id:r[0],lista:r[1],nombre:r[2],sector:r[3],rep:r[4],tel:r[5],wa:!!r[6],comp:!!r[7],zona:r[8],off:j.offers[r[9]]||'',k:norm(r[2]),d:digits(r[5])}));
+  (j.ceibos||[]).forEach(c=>ROWS.push({id:c.id,lista:0,campo:true,nombre:c.nombre,sector:c.rubro||'Comercio',rep:'',tel:c.tel||'',wa:false,comp:false,zona:c.area||'Los Ceibos',off:'',dir:c.dir||'',lat:c.lat??null,lng:c.lng??null,fuente:c.fuente||'',web:c.web||'',k:norm(c.nombre),d:digits(c.tel)}));
+  UBIC=new Map(Object.entries(j.ubic||{}));
+  BYID=new Map();ROWS.forEach(r=>BYID.set(r.id,r));NUEVAS.forEach(r=>BYID.set(r.id,r));
+  $('fLista').innerHTML='<option value="">Todas las listas</option>';
+  fill($('fLista'),Object.entries(j.listas||{}).map(([k,v])=>[k,'Lista '+k.padStart(2,'0')+' · '+v]).concat([['0','Negocios ubicados en campo']]));
+  $('fSector').innerHTML='<option value="">Todos los sectores</option>';
+  fill($('fSector'),[...new Set(ROWS.map(r=>r.sector))].sort().map(s=>[s,s]));
+  $('dataInfo').textContent=ROWS.length.toLocaleString('es-EC')+' empresas cargadas ('+(j.ceibos||[]).length+' ubicadas en Los Ceibos).';
+  rebuild();
+}
+$('dataFile').addEventListener('change',async()=>{
+  const f=$('dataFile').files[0],err=$('dataErr');err.textContent='';if(!f)return;
+  let j;try{j=JSON.parse(await f.text());if(!Array.isArray(j.rows)||!Array.isArray(j.offers))throw 0}catch(e){err.textContent='Ese archivo no es el de las listas.';return}
+  err.textContent='Subiendo…';
+  let r=await sb.storage.from('files').upload(DATA_PATH,f,{contentType:'application/json',upsert:true});
+  if(r.error)r=await sb.storage.from('files').upload(DATA_PATH,f,{contentType:'application/json',upsert:false});
+  if(r.error){err.textContent='No se pudo guardar: '+r.error.message;return}
+  err.textContent='';useData(j);toastNote('Listas cargadas');
+});
+function toastNote(t){$('dataInfo').textContent=t+' · '+$('dataInfo').textContent}
+
+/* ---------- live data: visits and field businesses ---------- */
+function mapNueva(id,x){return{id:'N-'+id,lista:0,campo:true,nombre:String(x.nombre||'Negocio'),sector:String(x.rubro||'Sin rubro'),rep:'',tel:String(x.tel||''),wa:false,comp:false,zona:String(x.area||'Otra'),off:'',dir:String(x.dir||''),lat:null,lng:null,fuente:'',web:'',k:norm(x.nombre),d:digits(x.tel)}}
+async function refresh(){
+  if(writing)return;
+  try{
+    const [v,n]=await Promise.all([loadCol('visitas'),loadCol('nuevas')]);
+    VIS=Object.entries(v).map(([id,d])=>({id,...d})).filter(x=>typeof x.en==='number'&&ST[x.estado]).sort((a,b)=>b.en-a.en);
+    NUEVAS=Object.entries(n).map(([id,x])=>mapNueva(id,x));NUEVAS.forEach(r=>BYID.set(r.id,r));
+    const ids=[...new Set(VIS.map(x=>x.por).filter(Boolean))];
+    const vp=$('vPor'),k=vp.value;vp.innerHTML='<option value="">Todos los vendedores</option>';fill(vp,ids.map(i=>[i,nameOf(i)]));vp.value=k;
+    await signPhotos(VIS.slice(0,200).map(x=>x.foto).filter(Boolean));
+    rebuild();
+  }catch(e){console.warn(e)}
+}
+function subscribe(){
+  refresh();
+  sb.channel('ruta-live').on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{const row=p.new&&p.new.col?p.new:p.old;if(row&&['visitas','nuevas'].includes(row.col))refresh()}).subscribe();
+  let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>15000)refresh()});
+  setInterval(()=>{if(!document.hidden)refresh()},90000);
+}
+async function signPhotos(paths){
+  const need=paths.filter(p=>!URLS.has(p));if(!need.length)return;
+  const r=await sb.storage.from('files').createSignedUrls(need,3600);
+  if(!r.error)(r.data||[]).forEach(x=>{if(x.signedUrl)URLS.set(x.path,x.signedUrl)});
+}
+
+/* ---------- helpers ---------- */
+function fill(sel,opts){sel.insertAdjacentHTML('beforeend',opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join(''))}
+function allRows(){return ROWS.concat(NUEVAS)}
+function areaOf(r){const l=LAST.get(r.id);if(l&&l.area)return l.area;const u=UBIC.get(r.id);if(u&&u.area)return u.area;return r.campo?r.zona:null}
+function dirOf(r){const u=UBIC.get(r.id);return r.dir||(u&&u.dir)||''}
+function geoOf(r){const u=UBIC.get(r.id);return r.lat!=null?[r.lat,r.lng]:(u&&u.lat!=null?[u.lat,u.lng]:null)}
+function listaTxt(r){return r.campo?(r.fuente?'Fuente: '+r.fuente:'Agregada en campo'):'Lista '+String(r.lista).padStart(2,'0')}
+function mapsHtml(r){const g=geoOf(r);return g?`<a href="https://www.google.com/maps/search/?api=1&query=${+g[0]},${+g[1]}" target="_blank" rel="noopener">Cómo llegar</a>`:''}
+function nameOf(id){return names[id]||'Vendedor'}
+function compOf(cid){return BYID.get(cid)||{nombre:'Empresa',sector:'',zona:''}}
+function stamp(id){const l=LAST.get(id);return l?`<span class="stamp s-${esc(l.estado)}">${esc(ST[l.estado]||l.estado)}</span>`:'<span class="stamp s-none">Sin visitar</span>'}
+function telHtml(r){if(!r.tel)return'<span class="tel">Sin teléfono</span>';const d=r.tel.replace(/\D/g,'');const t=`<span class="tel">${esc(r.tel)}${r.comp?' *':''}</span>`;
+  return r.wa&&d.startsWith('0')?t+` · <a class="wa" href="https://wa.me/593${d.slice(1)}" target="_blank" rel="noopener">WhatsApp</a>`:t}
+function locHtml(r){return dirOf(r)||geoOf(r)?`<div class="meta">${esc(dirOf(r))}${dirOf(r)&&geoOf(r)?' · ':''}${mapsHtml(r)}</div>`:''}
+
+/* ---------- views ---------- */
+function rebuild(){
+  LAST=new Map();for(const v of VIS){const p=LAST.get(v.cid);if(!p||v.en>p.en)LAST.set(v.cid,v)}
+  const z=$('fZona'),keep=z.value,campo=new Map(AREAS.filter(a=>a!=='Otra').map(a=>[a,0])),lz=new Map();
+  for(const r of allRows()){const a=areaOf(r);if(a)campo.set(a,(campo.get(a)||0)+1);if(!r.campo)lz.set(r.zona,(lz.get(r.zona)||0)+1)}
+  const opt=([k,n])=>`<option value="${esc(k)}">${esc(k)} (${n.toLocaleString('es-EC')})</option>`;
+  z.innerHTML='<option value="">Todas las áreas</option>'+opt(['Los Ceibos',campo.get('Los Ceibos')||0])+'<optgroup label="Áreas de campo">'+[...campo].filter(([k])=>k!=='Los Ceibos').map(opt).join('')+'</optgroup>'+(lz.size?'<optgroup label="Zonas de las listas">'+[...lz].sort((a,b)=>b[1]-a[1]).map(opt).join('')+'</optgroup>':'');
+  z.value=keep;
+  const t0=new Date();t0.setHours(0,0,0,0);$('kHoy').textContent=VIS.filter(v=>v.en>=+t0).length;
+  const c={vendido:0,proceso:0,volver:0};for(const v of LAST.values())c[v.estado]=(c[v.estado]||0)+1;
+  $('kV').textContent=c.vendido;$('kP').textContent=c.proceso;$('kR').textContent=c.volver;
+  render();
+}
+function filtered(){
+  const q=norm($('q').value),qd=$('q').value.replace(/\D/g,''),zo=$('fZona').value,li=$('fLista').value,se=$('fSector').value,es=$('fEstado').value;
+  return allRows().filter(r=>{
+    if(li&&String(r.lista)!==li)return false;if(se&&r.sector!==se)return false;
+    if(zo&&r.zona!==zo&&areaOf(r)!==zo)return false;
+    if(es){const l=LAST.get(r.id);if(es==='none'?l:(!l||l.estado!==es))return false}
+    if(q&&!(r.k.includes(q)||norm(r.rep).includes(q)||(qd.length>=4&&r.tel.replace(/\D/g,'').includes(qd))))return false;
+    return true}).sort((a,b)=>zo&&AREAS.includes(zo)?((!dirOf(a)-!dirOf(b))||dirOf(a).localeCompare(dirOf(b),'es')||a.nombre.localeCompare(b.nombre,'es')):0);
+}
+function render(){
+  const f=filtered();
+  if(D||NUEVAS.length)$('cnt').textContent=f.length.toLocaleString('es-EC')+' empresas'+(f.length>shown?' · mostrando '+shown:'');
+  $('list').innerHTML=f.slice(0,shown).map(r=>`<div class="row" data-id="${esc(r.id)}"><div><div class="nm">${esc(r.nombre)}</div>
+   <div class="meta">${esc(r.sector)} · ${esc(areaOf(r)||r.zona)} · ${esc(listaTxt(r))}</div><div class="meta">${telHtml(r)}</div>${locHtml(r)}</div>${stamp(r.id)}
+   ${r.off?`<div class="off">Ofrecer: ${esc(r.off)}</div>`:''}</div>`).join('')||($('fZona').value&&AREAS.includes($('fZona').value)?`<p class="note">Todavía no hay empresas registradas en ${esc($('fZona').value)}. Cada visita que se marque con esta área la agrega aquí.</p>`:(D?'<p class="note">Ninguna empresa con esos filtros.</p>':''));
+  $('more').classList.toggle('hidden',f.length<=shown);
+  renderFeed();renderSeg();renderAreas();if(isSocio)renderTeam();
+}
+function renderFeed(){
+  const es=$('vEstado').value,por=$('vPor').value,cu=$('vCuando').value;let min=0;
+  if(cu==='hoy'){const t=new Date();t.setHours(0,0,0,0);min=+t}else if(cu)min=Date.now()-7*864e5;
+  const f=VIS.filter(v=>(!es||v.estado===es)&&(!por||v.por===por)&&v.en>=min);
+  $('feed').innerHTML=f.map(visHtml).join('')||'<p class="note">Todavía no hay visitas en este periodo.</p>';
+}
+function visHtml(v){const c=compOf(v.cid),u=v.foto&&URLS.get(v.foto);
+  const maps=/^https:\/\//.test(v.maps||'')?`<a href="${esc(v.maps)}" target="_blank" rel="noopener">Ver en Maps</a>`:(typeof v.lat==='number'?`<a href="https://www.google.com/maps/search/?api=1&query=${+v.lat},${+v.lng}" target="_blank" rel="noopener">Ver ubicación</a>`:'');
+  return `<div class="vis">${u?`<a href="${esc(u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(u)}" alt="Foto de ${esc(c.nombre)}"></a>`:'<div class="ph"></div>'}
+  <div><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h3 class="lnk" data-id="${esc(v.cid)}" style="cursor:pointer">${esc(c.nombre)}</h3><span class="stamp s-${esc(v.estado)}">${esc(ST[v.estado]||'')}</span></div>
+  <div class="meta">${esc(nameOf(v.por))} · ${fdt.format(v.en)} · ${esc(v.area||'')}</div>
+  <p>${esc(v.dir||'')}${maps?' · '+maps:''}</p>${v.contacto?`<p class="meta">Habló con ${esc(v.contacto)}</p>`:''}${v.notas?`<p>${esc(v.notas)}</p>`:''}
+  ${v.prox?`<p class="meta">Próximo contacto: ${esc(v.prox)}</p>`:''}</div></div>`}
+function renderSeg(){
+  const today=new Date().toISOString().slice(0,10);
+  const s=[...LAST.values()].filter(v=>v.estado!=='vendido').sort((a,b)=>(a.prox||'9')<(b.prox||'9')?-1:1);
+  $('seg').innerHTML=s.map(v=>{const c=compOf(v.cid);return `<div class="row" data-id="${esc(v.cid)}"><div><div class="nm">${esc(c.nombre)}</div>
+   <div class="meta">${esc(v.area||c.zona)} · última visita ${fd.format(v.en)} por ${esc(nameOf(v.por))}</div>
+   <div class="meta ${v.prox&&v.prox<today?'late':''}">${v.prox?'Contactar el '+esc(v.prox):'Sin fecha de seguimiento'}</div></div>${stamp(v.cid)}</div>`}).join('')||'<p class="note">Nada pendiente.</p>';
+}
+function renderAreas(){
+  const all=allRows(),agg=key=>{const m=new Map();for(const r of all){const k=key(r);if(!k)continue;const o=m.get(k)||{n:0,wa:0,vis:0,v:0,p:0,r:0};o.n++;if(r.wa)o.wa++;const l=LAST.get(r.id);if(l){o.vis++;if(l.estado==='vendido')o.v++;else if(l.estado==='proceso')o.p++;else o.r++}m.set(k,o)}return[...m].sort((a,b)=>b[1].n-a[1].n)};
+  const n=x=>x.toLocaleString('es-EC');
+  const cm=new Map(agg(areaOf));for(const a of AREAS)if(a!=='Otra'&&!cm.has(a))cm.set(a,{n:0,v:0,p:0,r:0});
+  const campo=[...cm].sort((a,b)=>(b[0]==='Los Ceibos')-(a[0]==='Los Ceibos')||b[1].n-a[1].n);
+  $('tCampo').innerHTML=campo.map(([k,o])=>`<tr data-z="${esc(k)}"><td>${esc(k)}</td><td class="n">${n(o.n)}</td><td class="n">${o.v}</td><td class="n">${o.p}</td><td class="n">${o.r}</td></tr>`).join('');
+  $('tZona').innerHTML=agg(r=>r.campo?null:r.zona).map(([k,o])=>`<tr data-z="${esc(k)}"><td>${esc(k)}</td><td class="n">${n(o.n)}</td><td class="n hidem">${n(o.wa)}</td><td class="n">${o.vis}</td><td class="n">${o.v}</td></tr>`).join('');
+  $('tSector').innerHTML=agg(r=>r.sector).map(([k,o])=>`<tr data-s="${esc(k)}"><td>${esc(k)}</td><td class="n">${n(o.n)}</td><td class="n">${o.vis}</td><td class="n">${o.v}</td></tr>`).join('');
+}
+function renderTeam(){
+  const emp=TEAM.filter(t=>t.rol==='empleado'),soc=TEAM.filter(t=>t.rol!=='empleado'),on=new Set(ACC.emails||[]);
+  $('team').innerHTML=soc.map(t=>`<div class="who"><span>${esc(t.nombre||t.email)}<br><span class="meta">${esc(t.email)} · Socio</span></span><span class="meta">Siempre</span></div>`).join('')
+   +(emp.length?emp.map(t=>`<div class="who"><span>${esc(t.nombre||t.email)}<br><span class="meta">${esc(t.email)} · Empleado</span></span><label class="sw" style="margin:0"><input type="checkbox" data-mail="${esc(t.email)}" ${on.has(t.email)?'checked':''}>Ruta de campo</label></div>`).join(''):'<p class="note">No hay empleados en la Consola todavía.</p>');
+}
+$('team').addEventListener('change',async e=>{
+  const cb=e.target.closest('input[data-mail]');if(!cb)return;
+  const set=new Set(ACC.emails||[]);cb.checked?set.add(cb.dataset.mail):set.delete(cb.dataset.mail);
+  const next={emails:[...set].sort(),por:meId,en:Date.now()};cb.disabled=true;
+  try{await setDoc('ruta_config','acceso',next);ACC=next}catch(x){cb.checked=!cb.checked;alertErr('No se pudo guardar el acceso.')}
+  cb.disabled=false;
+});
+function alertErr(t){const b=$('dataErr');b.textContent=t}
+
+/* ---------- routing ---------- */
+const VIEWS=['empresas','visitas','seguimiento','areas','equipo'];
+function route(){let v=(location.hash||'#empresas').slice(1);if(!VIEWS.includes(v)||(v==='equipo'&&!isSocio))v='empresas';
+  VIEWS.forEach(s=>$('v-'+s).classList.toggle('hidden',s!==v));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
+addEventListener('hashchange',route);
+['q','fZona','fLista','fSector','fEstado'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
+['vEstado','vPor','vCuando'].forEach(i=>$(i).addEventListener('input',renderFeed));
+$('more').onclick=()=>{shown+=60;render()};
+document.addEventListener('click',e=>{
+  const row=e.target.closest('.row,.lnk');if(row&&!e.target.closest('a')){openDet(row.dataset.id);return}
+  const tr=e.target.closest('tr[data-z],tr[data-s]');if(tr){$('fZona').value=tr.dataset.z||'';$('fSector').value=tr.dataset.s||'';shown=60;location.hash='empresas';render()}
+  if(e.target.matches('[data-close]'))e.target.closest('dialog').close();
+});
+
+/* ---------- detail ---------- */
+function openDet(id){const r=BYID.get(id);if(!r)return;cur=r;if($('dDet').open)$('dDet').close();
+  $('detN').textContent=r.nombre;$('detM').textContent=r.sector+' · '+(areaOf(r)||r.zona)+' · '+listaTxt(r);
+  $('detB').innerHTML=`<div>${telHtml(r)}</div>${locHtml(r)}${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}`;
+  const h=VIS.filter(v=>v.cid===id);
+  $('detH').innerHTML=h.length?h.map(visHtml).join(''):'<p class="note">Sin visitas todavía.</p>';
+  $('dDet').showModal()}
+$('detGo').onclick=()=>{$('dDet').close();openForm(cur)};
+$('fab').onclick=()=>openForm(null);
+
+/* ---------- visit form ---------- */
+function openForm(r){$('frm').reset();sel=null;estado='';fotoBlob=null;gps=null;$('fPrev').style.display='none';$('fGps').textContent='';$('fErr').textContent='';$('fRes').innerHTML='';$('nDup').innerHTML='';
+  document.querySelectorAll('.three button').forEach(b=>b.setAttribute('aria-pressed','false'));$('fProx').classList.add('hidden');
+  if(r)pick(r);else{$('fEmp').classList.remove('hidden');$('fSel').classList.add('hidden');$('fNueva').classList.add('hidden')}
+  $('fArea').value=r&&areaOf(r)&&AREAS.includes(areaOf(r))?areaOf(r):'Los Ceibos';
+  askGeo();$('dForm').showModal()}
+/* the Consola is a normal web page, so the phone can share its position */
+function askGeo(){$('fGeoHint').textContent='';if(!navigator.geolocation)return;
+  $('fGeoHint').textContent='Tomando la ubicación del teléfono…';
+  navigator.geolocation.getCurrentPosition(p=>{gps={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),src:'telefono',acc:Math.round(p.coords.accuracy)};$('fGeoHint').textContent='Ubicación del teléfono guardada (±'+gps.acc+' m).'},
+    ()=>{$('fGeoHint').textContent='Sin permiso de ubicación: escriba la dirección. Si la foto trae GPS, se usa ese.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+function pick(r){sel=r;$('fEmp').classList.add('hidden');$('fNueva').classList.add('hidden');$('fSel').classList.remove('hidden');$('fSelN').textContent=r.nombre+' · '+r.sector}
+$('fCambiar').onclick=()=>{sel=null;$('fSel').classList.add('hidden');$('fEmp').classList.remove('hidden');$('fBus').focus()};
+function matches(name,tel){const k=norm(name),d=digits(tel);if(k.length<3&&d.length<7)return[];
+  return allRows().filter(r=>(k.length>=3&&r.k.includes(k))||(d.length===7&&r.d===d)).slice(0,5)}
+$('fBus').addEventListener('input',()=>{const v=$('fBus').value.trim();const m=matches(v,v);
+  $('fRes').innerHTML=m.map(r=>`<div class="match"><span><b>${esc(r.nombre)}</b><br><span class="meta">${esc(r.sector)} · ${esc(areaOf(r)||r.zona)} · ${esc(r.tel)}</span></span><button type="button" data-pick="${esc(r.id)}">Elegir</button></div>`).join('')
+   +(v.length>=3?`<div class="match"><span>No está en las listas: <b>${esc(v)}</b></span><button type="button" id="nuevaBtn">Negocio nuevo</button></div>`:'');
+  $('fNueva').classList.add('hidden')});
+$('fRes').addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){pick(BYID.get(p.dataset.pick));return}
+  if(e.target.id==='nuevaBtn'){$('fNueva').classList.remove('hidden');$('fRes').innerHTML='';$('nRubro').focus()}});
+$('nTel').addEventListener('input',()=>{const d=digits($('nTel').value);const m=d.length===7?allRows().filter(r=>r.d===d).slice(0,3):[];
+  $('nDup').innerHTML=m.map(r=>`<div class="match"><span>Ese número ya está en las listas: <b>${esc(r.nombre)}</b></span><button type="button" data-pick2="${esc(r.id)}">Usar esa</button></div>`).join('')});
+$('nDup').addEventListener('click',e=>{const p=e.target.closest('[data-pick2]');if(p)pick(BYID.get(p.dataset.pick2))});
+document.querySelectorAll('.three button').forEach(b=>b.onclick=()=>{estado=b.dataset.e;document.querySelectorAll('.three button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('fProx').classList.toggle('hidden',estado==='vendido')});
+
+$('fFoto').addEventListener('change',async()=>{const f=$('fFoto').files[0];fotoBlob=null;$('fGps').textContent='';if(!f)return;
+  if(!gps||gps.src!=='telefono'){let g=null;try{g=exifGps(await f.arrayBuffer())}catch(_){}
+    if(g){gps={...g,src:'foto'};$('fGps').textContent='La foto trae ubicación GPS: se guarda con la visita.'}}
+  try{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    fotoBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}catch(_){fotoBlob=f}
+  $('fPrev').src=URL.createObjectURL(fotoBlob);$('fPrev').style.display='block'});
+function exifGps(buf){const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return null;let o=2;
+  while(o<v.byteLength-4){const m=v.getUint16(o),len=v.getUint16(o+2);
+    if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const t=o+10,le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le);
+      const ifd=p=>{const n=u16(p),e={};for(let i=0;i<n;i++){const q=p+2+i*12;e[u16(q)]={type:u16(q+2),cnt:u32(q+4),val:q+8}}return e};
+      const ifd0=ifd(t+u32(t+4));if(!ifd0[0x8825])return null;const g=ifd(t+u32(ifd0[0x8825].val));
+      const rat=en=>{if(!en)return null;const p=t+u32(en.val);const r=i=>u32(p+i*8)/u32(p+i*8+4);return r(0)+r(1)/60+r(2)/3600};
+      let lat=rat(g[2]),lng=rat(g[4]);if(lat==null||lng==null||!isFinite(lat)||!isFinite(lng))return null;
+      if(g[1]&&String.fromCharCode(v.getUint8(g[1].val))==='S')lat=-lat;if(g[3]&&String.fromCharCode(v.getUint8(g[3].val))==='W')lng=-lng;
+      return {lat:+lat.toFixed(6),lng:+lng.toFixed(6)}}
+    if((m&0xFF00)!==0xFF00)break;o+=2+len}return null}
+
+$('frm').addEventListener('submit',async e=>{e.preventDefault();const err=$('fErr');err.textContent='';
+  const nueva=!sel&&!$('fNueva').classList.contains('hidden');const nombreNuevo=$('fBus').value.trim();
+  if(!sel&&!nueva)return err.textContent='Elija la empresa o márquela como negocio nuevo.';
+  if(!estado)return err.textContent='Marque el resultado de la visita.';
+  if(!$('fDir').value.trim())return err.textContent='Escriba dónde estuvo.';
+  if(!fotoBlob)return err.textContent='Falta la foto del local.';
+  const btn=$('fSave');btn.disabled=true;btn.textContent='Subiendo foto…';
+  try{
+    const path='ruta/fotos/'+new Date().toISOString().slice(0,10)+'/'+newId()+'.jpg';
+    const up=await sb.storage.from('files').upload(path,fotoBlob,{contentType:'image/jpeg',upsert:false});
+    if(up.error)throw up.error;
+    btn.textContent='Guardando…';
+    let cid=sel&&sel.id;const area=$('fArea').value;
+    if(nueva){const id=newId();cid='N-'+id;
+      await setDoc('nuevas',id,{nombre:nombreNuevo,rubro:$('nRubro').value.trim(),tel:$('nTel').value.trim(),area,dir:$('fDir').value.trim(),por:meId,en:Date.now()})}
+    const maps=$('fMaps').value.trim();
+    await setDoc('visitas',newId(),{cid,estado,area,dir:$('fDir').value.trim(),maps:/^https:\/\//.test(maps)?maps:'',lat:gps?gps.lat:null,lng:gps?gps.lng:null,gpsFuente:gps?gps.src:'',
+      foto:path,contacto:$('fCont').value.trim(),notas:$('fNotas').value.trim(),prox:estado==='vendido'?'':$('fFecha').value,por:meId,en:Date.now()});
+    $('dForm').close();await refresh();location.hash='visitas';$('vCuando').value='hoy';renderFeed();
+  }catch(x){err.textContent='No se pudo guardar ('+((x&&(x.message||x.code))||'error')+'). Intente de nuevo.'}
+  finally{btn.disabled=false;btn.textContent='Guardar visita'}});
+}
+</script>
+</body>
+</html>
