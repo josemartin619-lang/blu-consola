@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mapa · Ruta de campo</title>
+<title>Mapa · Guayaquil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: the Consola at night — a chart room, quiet and exact.
-   IDEA: a harbour chart of Guayaquil: water and mangrove first, roads as fine rules, Blu's targets as lit buoys.
-   PICTURE: the city itself, full bleed; Los Ceibos outlined, every located business a coloured point, list zones as soft bubbles.
-   COLOUR and TYPE: Consola void and Blu blue; seven buoy colours, one per Blu offer; Libre Caslon Display + Hanken Grotesk.
+   IDEA: Guayaquil seen from the air after dark: rivers and mangrove as deep water, streets as fine lines, every business a point of light.
+   PICTURE: the whole city full bleed; lights coloured by the Blu offer that fits them; barrio and street names set like a printed chart.
+   COLOUR and TYPE: Consola void, navy water, seven light colours; Libre Caslon Display for places, Hanken Grotesk for data.
    LAYOUT: map fills the screen; a ruled side sheet on desktop, a bottom sheet on phones. */
-:root{color-scheme:dark;--void:#040508;--panel:#0b0e16;--panel2:#121622;--line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.16);--fg:#ECEEF3;--fg2:#B8BECB;--mut:#7D8496;--blu:#7FA9FF;--ok:#62C493;--mid:#E3B45C;--bad:#E5604E;--disp:'Libre Caslon Display','Big Caslon',Georgia,serif;--ui:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root{color-scheme:dark;--void:#05070b;--land:#0a0d14;--panel:#0b0e16;--panel2:#121622;--line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.16);--fg:#ECEEF3;--fg2:#B8BECB;--mut:#7D8496;--blu:#7FA9FF;--ok:#62C493;--mid:#E3B45C;--bad:#E5604E;--disp:'Libre Caslon Display','Big Caslon',Georgia,serif;--ui:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--void);color:var(--fg);font:15px/1.5 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -21,69 +21,72 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.1;margin:0}
 a{color:var(--blu)}
 .hidden{display:none!important}
 .gate{max-width:520px;margin:18vh auto;padding:0 20px}.gate p{color:var(--mut)}
-#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 380px}
-#mapBox{position:relative;overflow:hidden;background:#06080d;touch-action:none;cursor:grab}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 390px}
+#mapBox{position:relative;overflow:hidden;background:var(--land);touch-action:none;cursor:grab}
 #mapBox.drag{cursor:grabbing}
-#map{position:absolute;inset:0;width:100%;height:100%;display:block}
-.water{fill:#0e2033}.wet{fill:#0d2420;stroke:none}.coast{fill:none;stroke:#1d3a55;stroke-width:1}
+#map,#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{pointer-events:none}
+.water{fill:#0b1b2c;stroke:#14304a;stroke-width:.8;vector-effect:non-scaling-stroke}
+.wet{fill:#0a1a17}.park{fill:#0d1912}
+.coast{fill:none;stroke:#14304a;stroke-width:1;vector-effect:non-scaling-stroke}
 .rd{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.rd.t{stroke:#46506a;stroke-width:2.2}.rd.p{stroke:#2f3749;stroke-width:1.3}.rd.s{stroke:#202636;stroke-width:.8}
-.zone-lc{fill:rgba(127,169,255,.08);stroke:var(--blu);stroke-width:1.6;vector-effect:non-scaling-stroke}
-.zone-sub{fill:none;stroke:rgba(127,169,255,.55);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
-.ring{fill:none;stroke:rgba(236,238,243,.18);stroke-width:1;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
-.ringlbl{fill:rgba(236,238,243,.5);font-family:var(--ui);font-weight:500}
-.bub{fill:rgba(127,169,255,.13);stroke:rgba(127,169,255,.7);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}
-.bub:hover,.bub.sel{fill:rgba(127,169,255,.26)}
-.bublbl{fill:var(--fg);font-family:var(--ui);font-weight:600;paint-order:stroke;stroke:#06080d;stroke-linejoin:round;pointer-events:none}
-.bubn{fill:var(--fg2);font-family:var(--ui);font-weight:500;paint-order:stroke;stroke:#06080d;stroke-linejoin:round;pointer-events:none}
-.pt{stroke:#06080d;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}
-.pt.sel{stroke:#fff;stroke-width:2}
-.hit{fill:transparent;cursor:pointer}
-.vis{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
-.prob{fill:none;stroke:var(--mid);stroke-width:1.2;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-.problbl{fill:var(--mid);font-family:var(--ui);font-weight:600;paint-order:stroke;stroke:#06080d;stroke-linejoin:round;pointer-events:none}
+.rd.t{stroke:#56607a;stroke-width:2.6}.rd.p{stroke:#3a4359;stroke-width:1.7}.rd.s{stroke:#2a3144;stroke-width:1.15}.rd.r{stroke:#1f2534;stroke-width:.9}.rd.q{stroke:#171c28;stroke-width:.75}
+#streets.near .rd.q{stroke:#212838;stroke-width:1.1}
+.zone-lc{fill:rgba(127,169,255,.05);stroke:rgba(127,169,255,.8);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.ring{fill:none;stroke:rgba(236,238,243,.2);stroke-width:1;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
 .ctrls{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;z-index:2}
 .ctrls a,.ctrls button{min-height:40px;min-width:40px;border-radius:8px;border:1px solid var(--line2);background:rgba(11,14,22,.88);color:var(--fg);font:500 14px var(--ui);padding:8px 12px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
 .ctrls .z{display:flex;gap:6px}
-.status{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(11,14,22,.92);border:1px solid var(--line2);border-radius:10px;padding:16px 20px;max-width:340px;text-align:center;color:var(--fg2);z-index:3}
-.attr{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--mut);z-index:2}
-.attr a{color:var(--mut)}
+.status{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(11,14,22,.94);border:1px solid var(--line2);border-radius:10px;padding:16px 20px;max-width:360px;text-align:center;color:var(--fg2);z-index:3}
+.status.small{top:auto;bottom:34px;padding:8px 14px;font-size:13px}
+.tip{position:absolute;z-index:4;pointer-events:none;background:rgba(11,14,22,.95);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font-size:13px;white-space:nowrap;transform:translate(12px,-50%)}
+.tip small{color:var(--mut);margin-left:6px}
+.attr{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--mut);z-index:2}.attr a{color:var(--mut)}
 aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:22px 22px 40px}
-aside h1{font-size:34px}
+aside h1{font-size:38px}
 .sub{color:var(--mut);font-size:14px;margin:6px 0 0}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0}
-.kpi{background:var(--panel2);padding:10px 12px}.kpi b{display:block;font:400 26px/1 var(--disp)}.kpi span{font-size:12.5px;color:var(--mut)}
-h3{font-size:18px;margin:22px 0 8px}
-.lay label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;font-size:14.5px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0 14px}
+.kpi{background:var(--panel2);padding:11px 13px}.kpi b{display:block;font:400 28px/1 var(--disp)}.kpi span{font-size:12.5px;color:var(--mut)}
+.srch{position:relative}
+.srch input{width:100%;min-height:44px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;color:var(--fg);font:16px var(--ui)}
+.srch input:focus-visible,button:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.res{border:1px solid var(--line2);border-top:0;border-radius:0 0 8px 8px;background:var(--panel2);max-height:300px;overflow-y:auto}
+.res button{all:unset;display:block;width:100%;box-sizing:border-box;padding:9px 12px;cursor:pointer;border-top:1px solid var(--line);font-size:14px}
+.res button:hover,.res button:focus-visible{background:rgba(255,255,255,.05)}
+.res small{display:block;color:var(--mut);font-size:12.5px}
+h3{font-size:19px;margin:24px 0 8px}
+.note{font-size:13px;color:var(--mut);margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line2);border-radius:999px;font-size:13.5px;cursor:pointer;min-height:22px}
+.chip i{width:9px;height:9px;border-radius:50%;display:block;box-shadow:0 0 8px currentColor}
+.chip em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
+.chip.off{opacity:.35}
+.lay label{display:flex;align-items:center;gap:10px;min-height:34px;cursor:pointer;font-size:14.5px}
 .lay input{width:18px;height:18px;accent-color:var(--blu)}
-.leg{display:grid;gap:2px}
-.leg button{all:unset;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 6px;border-radius:6px;cursor:pointer;font-size:14px}
-.leg button:hover{background:rgba(255,255,255,.04)}.leg button.off{opacity:.38}
-.leg i{width:12px;height:12px;border-radius:50%;display:block}
-.leg em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
-.bars{display:grid;gap:4px}
-.bar{all:unset;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px;align-items:center;cursor:pointer;padding:4px 6px;border-radius:6px;font-size:14px}
+.bars{display:grid;gap:2px}
+.bar{all:unset;display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:8px;align-items:center;cursor:pointer;padding:4px 6px;border-radius:6px;font-size:14px}
 .bar:hover{background:rgba(255,255,255,.04)}
 .bar .t{position:relative;padding:3px 0}
-.bar .t s{position:absolute;left:0;top:0;bottom:0;background:rgba(127,169,255,.16);border-radius:3px;text-decoration:none}
+.bar .t s{position:absolute;left:0;top:0;bottom:0;background:rgba(127,169,255,.15);border-radius:3px;text-decoration:none}
 .bar .t span{position:relative;padding-left:6px}
 .bar b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg2)}
-.note{font-size:13px;color:var(--mut);margin:8px 0 0}
-.card{border:1px solid var(--line2);border-radius:10px;padding:14px;background:var(--panel2);margin-top:16px}
-.card h2{font-size:22px}.card .m{color:var(--mut);font-size:14px;margin-top:4px}
+.card{border:1px solid var(--line2);border-radius:10px;padding:14px;background:var(--panel2);margin-top:14px}
+.card h2{font-size:23px}.card .m{color:var(--mut);font-size:14px;margin-top:4px}
 .card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .card .acts a{font-size:14px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;text-decoration:none;color:var(--fg)}
-.stamp{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border:1.5px solid currentColor;border-radius:3px;margin-top:8px}
-.s-vendido{color:var(--ok)}.s-proceso{color:var(--mid)}.s-volver{color:var(--bad)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border-radius:3px;margin:8px 6px 0 0;border:1.5px solid currentColor}
+.b-list{color:var(--blu)}.s-vendido{color:var(--ok)}.s-proceso{color:var(--mid)}.s-volver{color:var(--bad)}
+.foot{font-size:12.5px;color:var(--mut);margin-top:26px}
+.foot button{all:unset;color:var(--blu);cursor:pointer;text-decoration:underline}
 .grip{display:none}
 @media(max-width:820px){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
  .ctrls{flex-direction:row;flex-wrap:wrap;right:14px}
  .ctrls a,.ctrls button{min-height:38px;padding:6px 10px;font-size:13px}
- #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
- aside{border-left:0;border-top:1px solid var(--line);max-height:46vh;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px));transition:max-height .25s}
- aside.min{max-height:118px;overflow:hidden}
+ aside{border-left:0;border-top:1px solid var(--line);max-height:48vh;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px));transition:max-height .25s}
+ aside.min{max-height:112px;overflow:hidden}
  .grip{display:block;width:44px;height:5px;border-radius:3px;background:var(--line2);margin:4px auto 10px;cursor:pointer;border:0;padding:0}
- aside h1{font-size:26px}
+ aside h1{font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
 </style>
@@ -93,35 +96,44 @@ h3{font-size:18px;margin:22px 0 8px}
 
 <div id="app" class="hidden">
   <div id="mapBox">
-    <svg id="map" aria-label="Mapa de Guayaquil con los negocios de la Ruta de campo"><g id="vp"><g id="base"></g><g id="ov"></g><g id="pts"></g></g></svg>
+    <svg id="map" aria-hidden="true"><g id="vp"><g id="nature"></g><g id="streets"></g><g id="roads"></g><g id="ov"></g></g></svg>
+    <canvas id="cv" role="img" aria-label="Mapa de Guayaquil con sus calles y los negocios de la ciudad"></canvas>
     <div class="ctrls">
       <a href="ruta.html">← Ruta de campo</a>
       <div class="z"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button></div>
       <button id="vCity">Ciudad</button><button id="vCeibos">Los Ceibos</button>
     </div>
     <div class="status" id="status">Cargando…</div>
-    <div class="attr">Mapa base © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+    <div class="tip hidden" id="tip"></div>
+    <div class="attr">Mapa, calles y negocios © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
   </div>
   <aside id="side">
     <button class="grip" id="grip" aria-label="Mostrar u ocultar el panel"></button>
     <h1>Guayaquil</h1>
-    <p class="sub" id="sub">Dónde están las empresas de Blu y cómo se reparten.</p>
+    <p class="sub">Cada luz es un negocio. El color dice qué le ofrece Blu.</p>
     <div class="kpis" id="kpis"></div>
+    <div class="srch"><input id="q" type="search" placeholder="Buscar negocio, rubro, teléfono o calle" autocomplete="off" aria-label="Buscar"><div class="res hidden" id="res"></div></div>
     <div id="card"></div>
+    <h3>Qué se les ofrece</h3>
+    <p class="note">Toque un color para ocultarlo o mostrarlo.</p>
+    <div class="chips" id="chips"></div>
     <h3>Capas</h3>
     <div class="lay">
-      <label><input type="checkbox" id="lPts" checked> Negocios ubicados (punto exacto)</label>
-      <label><input type="checkbox" id="lZon" checked> Zonas de las listas (aproximado)</label>
+      <label><input type="checkbox" id="lCalle" checked> Calles y nombres de calles</label>
+      <label><input type="checkbox" id="lLbl" checked> Nombres de barrios</label>
+      <label><input type="checkbox" id="lList"> Solo empresas de sus listas</label>
+      <label><input type="checkbox" id="lZon"> Zonas de sus listas (sin dirección, aproximado)</label>
       <label><input type="checkbox" id="lVis" checked> Visitas registradas</label>
-      <label><input type="checkbox" id="lRing" checked> Distancia desde Los Ceibos</label>
+      <label><input type="checkbox" id="lRing"> Distancia desde Los Ceibos</label>
     </div>
-    <h3>Qué se les ofrece</h3>
-    <p class="note" style="margin:0 0 6px">Color de cada punto según la oferta de Blu que le corresponde. Toque para ocultar o mostrar.</p>
-    <div class="leg" id="leg"></div>
-    <h3>Empresas de las listas por zona</h3>
-    <p class="note" style="margin:0 0 6px">Las listas traen solo la zona, no la dirección: cada burbuja va en el centro aproximado de su zona.</p>
+    <h3>Barrios con más negocios</h3>
+    <p class="note">Según el barrio más cercano a cada negocio. Toque uno para ir.</p>
+    <div class="bars" id="hood"></div>
+    <h3>Sus listas por zona</h3>
+    <p class="note">Las listas traen solo la zona, no la dirección. Las que coinciden por teléfono o nombre con un negocio del mapa ya aparecen en su punto exacto, con un halo blanco.</p>
     <div class="bars" id="zbars"></div>
     <p class="note" id="outNote"></p>
+    <p class="foot" id="foot"></p>
   </aside>
 </div>
 
@@ -130,35 +142,59 @@ h3{font-size:18px;margin:22px 0 8px}
 {
 'use strict';
 const sb=window.supabase.createClient('https://iodljeikkzwiozbslmku.supabase.co','sb_publishable_s8HXMYPEyrjMnexrhRA0JA_vldoiYk3',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-const DATA_PATH='ruta/empresas-v1.json',GEO_PATH='ruta/geo-gye-v1.json';
+const DATA_PATH='ruta/empresas-v1.json',GEO_PATH='ruta/geo-gye-v2.json',PL_PATH='ruta/lugares-gye-v1.json',ST_PATH='ruta/calles-gye-v1.json';
+const BB='-2.33,-80.06,-1.95,-79.78';
+const EPS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const nkey=s=>norm(s).replace(/\b(s\.?a\.?s?|cia|ltda|c\.?a|sociedad anonima)\b\.?/g,'').replace(/[^a-z0-9]/g,'');
+const phone=s=>{let d=String(s||'').split(/[;,/]/)[0].replace(/\D/g,'');if(d.startsWith('593'))d='0'+d.slice(3);if(d.length===8&&d[0]!=='0')d='0'+d;return d.length>=9?d:''};
 const nf=n=>n.toLocaleString('es-EC');
 const ST={vendido:'Vendió',proceso:'En proceso',volver:'Volver a llamar'};
 const STC={vendido:'#62C493',proceso:'#E3B45C',volver:'#E5604E'};
 /* map units: 1 = 0.0001° (about 11 m); origin at 80.06°W, 1.99°S */
-const X=lng=>(lng+80.06)*1e4,Y=lat=>(-1.99-lat)*1e4,KM=1000/11.13;
-const OFFERS={1:['Salud','#6EC6FF'],2:['Restaurantes y hoteles','#F2A65A'],3:['Belleza, gimnasios y educación','#C792EA'],4:['Servicios y automotriz','#E3D26F'],5:['Logística','#5FD3B0'],6:['Comercio','#FF7A90'],7:['Empresas y otros','#A8B3C7']};
-function listaFor(sector){const t=norm(sector);
+const X=lng=>(lng+80.06)*1e4,Y=lat=>(-1.99-lat)*1e4,LNG=x=>x/1e4-80.06,LAT=y=>-1.99-y/1e4,KM=1000/11.13;
+const OF={1:['Salud','#64C8FF'],2:['Restaurantes y hoteles','#FFA552'],3:['Belleza, gimnasios y educación','#CF8BFF'],4:['Servicios y automotriz','#F1DA5E'],5:['Logística','#4FE0B5'],6:['Comercio','#FF6F8C'],7:['Empresas y otros','#9FB0CC']};
+function ofFor(sector){const t=norm(sector);
   if(/dent|medic|consult|clinic|hospital|laborator|farmac|veterin|salud|optic/.test(t))return 1;
-  if(/restaur|comida|cafe|panader|helad|bar|hotel|motel|hosped|desayun|pizz/.test(t))return 2;
+  if(/restaur|comida|cafe|panader|helad|bar\b|hotel|motel|hosped|desayun|pizz/.test(t))return 2;
   if(/belleza|estetic|spa|peluq|barber|gimnas|deport|academ|colegio|educac|guarder|escuela|univers|artes marc/.test(t))return 3;
-  if(/inmobil|taller|automot|concesion|repuest|vulcaniz|abogad|segur|alquiler|lavador|banco/.test(t))return 4;
+  if(/inmobil|taller|automot|concesion|repuest|vulcaniz|abogad|segur|alquiler|lavador|banco|gasolin/.test(t))return 4;
   if(/logist|transport|envio|courier/.test(t))return 5;
   if(/tienda|market|supermerc|ferret|comercio|bazar|papeler|distribu|pintur|electr|comput|mueble|joyer|licor|bebida|ceramic|lavander|regalo|vivero|colchon|copias/.test(t))return 6;
   return 7}
+/* OpenStreetMap tags → [Blu offer, rubro] */
+const AM={restaurant:[2,'Restaurante'],cafe:[2,'Cafetería'],fast_food:[2,'Comida rápida'],bar:[2,'Bar'],pub:[2,'Bar'],ice_cream:[2,'Heladería'],food_court:[2,'Patio de comidas'],nightclub:[2,'Discoteca'],
+ pharmacy:[1,'Farmacia'],clinic:[1,'Clínica'],hospital:[1,'Hospital'],dentist:[1,'Dentista'],doctors:[1,'Consultorio médico'],veterinary:[1,'Veterinaria'],
+ school:[3,'Colegio'],kindergarten:[3,'Guardería'],college:[3,'Instituto'],university:[3,'Universidad'],driving_school:[3,'Escuela de conducción'],language_school:[3,'Academia de idiomas'],training:[3,'Academia'],
+ bank:[4,'Banco'],fuel:[4,'Gasolinera'],car_wash:[4,'Lavadora de autos'],car_rental:[4,'Alquiler de autos'],
+ marketplace:[6,'Mercado'],cinema:[7,'Cine'],courier:[5,'Courier']};
+const SH={supermarket:'Supermercado',convenience:'Tienda',clothes:'Ropa',shoes:'Calzado',hardware:'Ferretería',doityourself:'Ferretería',bakery:'Panadería',mobile_phone:'Celulares',electronics:'Electrónica',computer:'Computación',furniture:'Muebles',jewelry:'Joyería',books:'Librería',stationery:'Papelería',butcher:'Carnicería',alcohol:'Licorería',beverages:'Bebidas',pet:'Mascotas',toys:'Juguetes',sports:'Deportes',department_store:'Tienda por departamentos',mall:'Centro comercial',gift:'Regalos',florist:'Floristería',variety_store:'Bazar',paint:'Pinturas',bicycle:'Bicicletas',copyshop:'Copias',laundry:'Lavandería',dry_cleaning:'Lavandería',greengrocer:'Frutas y verduras',cosmetics:'Cosméticos',bag:'Carteras',fabric:'Telas',interior_decoration:'Decoración',kitchen:'Cocinas',appliance:'Electrodomésticos',houseware:'Hogar',trade:'Materiales',music:'Música',photo:'Fotografía',tobacco:'Tabacos',wine:'Vinos',seafood:'Mariscos',confectionery:'Dulces',deli:'Delicatessen',boutique:'Boutique',fashion:'Moda'};
+const OFC={lawyer:[4,'Abogados'],estate_agent:[4,'Inmobiliaria'],insurance:[4,'Seguros'],accountant:[4,'Contadores'],tax_advisor:[4,'Asesoría tributaria'],logistics:[5,'Logística'],courier:[5,'Courier'],travel_agent:[4,'Agencia de viajes'],it:[7,'Tecnología'],telecommunication:[7,'Telecomunicaciones'],employment_agency:[4,'Agencia de empleo'],architect:[4,'Arquitectos'],notary:[4,'Notaría'],financial:[4,'Finanzas'],government:[7,'Oficina pública'],company:[7,'Empresa']};
+function classify(t){
+  if(t.amenity&&AM[t.amenity])return AM[t.amenity];
+  if(t.healthcare)return[1,t.healthcare==='laboratory'?'Laboratorio':'Salud'];
+  if(t.tourism)return[2,{hotel:'Hotel',motel:'Motel',hostel:'Hostal',guest_house:'Hostal'}[t.tourism]||'Hospedaje'];
+  if(t.leisure)return[3,t.leisure==='fitness_centre'?'Gimnasio':'Deportes'];
+  if(t.shop){const s=t.shop;
+    if(s==='hairdresser'||s==='beauty')return[3,s==='beauty'?'Estética':'Peluquería'];
+    if(s==='optician'||s==='medical_supply'||s==='chemist')return[1,s==='optician'?'Óptica':'Insumos médicos'];
+    if(s==='car_repair'||s==='car'||s==='car_parts'||s==='motorcycle'||s==='tyres')return[4,{car_repair:'Taller automotriz',car:'Concesionario',car_parts:'Repuestos',motorcycle:'Motos',tyres:'Llantas'}[s]];
+    return[6,SH[s]||'Tienda']}
+  if(t.office)return OFC[t.office]||[7,'Oficina'];
+  if(t.craft)return[7,'Taller'];
+  return null}
 /* approximate centre of each list zone (the lists carry no address) */
-const ZC={'Urdesa / Kennedy':[-2.163,-79.905],'Norte':[-2.128,-79.895],'Centro':[-2.193,-79.884],'Sur':[-2.236,-79.893],'Suroeste':[-2.213,-79.927],'Vía a la Costa':[-2.181,-79.995],'La Aurora / Pascuales':[-2.083,-79.946],'La Aurora (Daule)':[-2.040,-79.868],'Samborondón':[-2.140,-79.862],'Durán':[-2.176,-79.832],'Daule':[-2.012,-79.925]};
-/* two 285 numbers whose registered address is outside the sector */
+const ZC={'Urdesa / Kennedy':[-2.163,-79.905],'Norte':[-2.128,-79.895],'Centro':[-2.193,-79.884],'Sur':[-2.236,-79.893],'Suroeste':[-2.213,-79.927],'Vía a la Costa':[-2.181,-79.995],'La Aurora / Pascuales':[-2.083,-79.946],'La Aurora (Daule)':[-2.040,-79.868],'Samborondón':[-2.140,-79.862],'Durán':[-2.176,-79.832],'Daule':[-1.975,-79.925]};
+/* two 285 numbers whose registered address is outside Los Ceibos */
 const OUTSIDE=new Set(['07-1458','07-428']);
 const RINGS={"LC":[[-79.92708,-2.16216],[-79.92762,-2.16216],[-79.92897,-2.16216],[-79.92976,-2.16233],[-79.93057,-2.16273],[-79.93255,-2.16429],[-79.9332,-2.1649],[-79.93543,-2.16724],[-79.93572,-2.16754],[-79.93599,-2.1679],[-79.93844,-2.17062],[-79.94022,-2.173],[-79.94025,-2.17304],[-79.94029,-2.1731],[-79.94306,-2.17679],[-79.94458,-2.17871],[-79.94505,-2.17946],[-79.94547,-2.18028],[-79.94549,-2.18037],[-79.94595,-2.18314],[-79.94634,-2.18499],[-79.94685,-2.18587],[-79.94747,-2.18655],[-79.94774,-2.18677],[-79.94824,-2.18714],[-79.94922,-2.1876],[-79.95005,-2.1878],[-79.9506,-2.18783],[-79.95139,-2.18779],[-79.95203,-2.18758],[-79.95242,-2.18727],[-79.95254,-2.18692],[-79.95255,-2.1866],[-79.9524,-2.18627],[-79.95213,-2.18597],[-79.95149,-2.18553],[-79.947,-2.15308],[-79.94664,-2.15203],[-79.9462,-2.15035],[-79.94601,-2.14949],[-79.9428,-2.14819],[-79.94267,-2.14848],[-79.94172,-2.14984],[-79.9398,-2.15258],[-79.93935,-2.15161],[-79.93907,-2.1512],[-79.93868,-2.15092],[-79.938,-2.1506],[-79.9376,-2.15037],[-79.93748,-2.15028],[-79.937,-2.14981],[-79.93688,-2.14986],[-79.93641,-2.1503],[-79.9362,-2.15054],[-79.93602,-2.15081],[-79.93585,-2.15103],[-79.93535,-2.1515],[-79.93514,-2.15164],[-79.93495,-2.15165],[-79.93456,-2.15155],[-79.93441,-2.1515],[-79.93399,-2.15265],[-79.93291,-2.15225],[-79.93173,-2.15178],[-79.92854,-2.1591],[-79.92756,-2.16135],[-79.92741,-2.16164]],"CN":[[-79.9398,-2.15258],[-79.93959,-2.15293],[-79.93955,-2.1531],[-79.93954,-2.1534],[-79.93932,-2.15353],[-79.93945,-2.15389],[-79.93951,-2.15412],[-79.93965,-2.15455],[-79.93971,-2.15472],[-79.93985,-2.15491],[-79.94019,-2.15506],[-79.94035,-2.15464],[-79.94039,-2.15451],[-79.94043,-2.15449],[-79.94162,-2.15471],[-79.94254,-2.1547],[-79.94334,-2.15437],[-79.94362,-2.1544],[-79.94381,-2.15433],[-79.94431,-2.15388],[-79.94442,-2.15382],[-79.94456,-2.15383],[-79.94473,-2.15387],[-79.94519,-2.15415],[-79.94557,-2.15402],[-79.94563,-2.15384],[-79.94606,-2.15348],[-79.947,-2.15308],[-79.94664,-2.15203],[-79.9462,-2.15035],[-79.94601,-2.14949],[-79.9428,-2.14819],[-79.94267,-2.14848],[-79.94172,-2.14984]],"SC":[[-79.94232,-2.16489],[-79.94215,-2.16473],[-79.94216,-2.1645],[-79.94019,-2.16367],[-79.93976,-2.16325],[-79.93953,-2.16287],[-79.93939,-2.16165],[-79.93912,-2.15982],[-79.94075,-2.15964],[-79.94076,-2.15995],[-79.94092,-2.16017],[-79.94197,-2.16076],[-79.94253,-2.1596],[-79.94362,-2.16009],[-79.94365,-2.16004],[-79.94374,-2.16003],[-79.94434,-2.16028],[-79.94416,-2.1606],[-79.94337,-2.16243]]};
 
-let D=null,PTS=[],ZONES=[],OUT=[],VIS=[],GEO=null,hide=new Set(),selId=null,selZone=null;
+let D=null,GEO=null,STR=null,PTS=[],ZONES=[],OUT=[],VIS=[],HOODS=[],RL=[],hide=new Set(),sel=null,selZone=null,socio=false;
 const view={k:1,tx:0,ty:0};
-
 function gate(t){$('gateMsg').textContent=t}
-function status(t){const s=$('status');if(t){s.textContent=t;s.classList.remove('hidden')}else s.classList.add('hidden')}
+function status(t,small){const s=$('status');if(t){s.textContent=t;s.classList.toggle('small',!!small);s.classList.remove('hidden')}else s.classList.add('hidden')}
 
 (async()=>{
   const s=(await sb.auth.getSession()).data.session;
@@ -169,151 +205,240 @@ function status(t){const s=$('status');if(t){s.textContent=t;s.classList.remove(
   if(t.error||!t.data){gate('El mapa es solo para el equipo de Blu.');return}
   const email=s.user.email.toLowerCase();
   const tm=await sb.from('team_members').select('email,rol').eq('email',email).maybeSingle();
-  const socio=!tm.data||tm.data.rol!=='empleado';
+  socio=!tm.data||tm.data.rol!=='empleado';
   let acc=[];try{const r=await sb.from('records').select('data').eq('col','ruta_config').eq('id','acceso').maybeSingle();acc=(r.data&&r.data.data&&r.data.data.emails)||[]}catch(e){}
   if(!socio&&!acc.includes(email)){gate('Su cuenta todavía no tiene la Ruta de campo. Pídale a un socio que se la active.');return}
   $('gate').remove();$('app').classList.remove('hidden');
-  fitCity();
-  status('Cargando las empresas…');
+  sizeCanvas();fitCity();
+  status('Cargando sus listas…');
   const [d,v]=await Promise.all([sb.storage.from('files').download(DATA_PATH),sb.from('records').select('id,data').eq('col','visitas').limit(10000)]);
   if(d.error){status('Faltan las listas: cárguelas en Ruta de campo → Equipo.');return}
   D=JSON.parse(await d.data.text());VIS=(v.data||[]).map(x=>({id:x.id,...x.data}));
-  prepare();drawPanel();drawPoints();
-  status('Cargando el mapa base…');
-  GEO=await loadGeo();
-  if(GEO){drawBase();status('')}
+  status('Cargando el mapa de Guayaquil…');
+  GEO=await cached(GEO_PATH,'el mapa base',GEO_Q,buildGeo);
+  if(GEO)drawBase();
+  status('Cargando los negocios de la ciudad…');
+  const PL=await cached(PL_PATH,'los negocios de Guayaquil',PL_Q,buildPlaces);
+  prepare(PL);drawPanel();drawOverlay();draw();
+  $('foot').innerHTML=(PL&&PL.at?'Negocios de OpenStreetMap al '+new Date(PL.at).toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'})+'. ':'')+(socio?'<button id="refresh">Actualizar desde OpenStreetMap</button>':'');
+  if(socio)$('refresh').onclick=refresh;
+  status('Cargando las calles…',1);
+  STR=await cached(ST_PATH,'todas las calles de Guayaquil',ST_Q,buildStreets,0,1);
+  if(STR)drawStreets();
+  status('');
 })().catch(e=>{console.warn(e);gate('No hay conexión con el servidor. Recargue la página.')});
 
-/* ---------- data ---------- */
-function prepare(){
+/* ---------- OpenStreetMap, fetched once and kept in the Consola's private storage ---------- */
+const GEO_Q=`[out:json][timeout:180];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"](${BB});way["natural"="water"](${BB});relation["natural"="water"](${BB});way["waterway"="riverbank"](${BB});relation["waterway"="riverbank"](${BB});way["natural"="wetland"](${BB});relation["natural"="wetland"](${BB});way["natural"="coastline"](${BB});way["leisure"="park"](${BB});relation["leisure"="park"](${BB});node["place"~"^(suburb|neighbourhood|quarter|town|village)$"](${BB}););out geom;`;
+const PL_Q=`[out:json][timeout:180];(nwr["shop"]["name"](${BB});nwr["amenity"~"^(restaurant|cafe|fast_food|bar|pub|ice_cream|food_court|nightclub|pharmacy|clinic|hospital|dentist|doctors|veterinary|school|kindergarten|college|university|driving_school|language_school|training|bank|fuel|car_wash|car_rental|marketplace|cinema|courier)$"]["name"](${BB});nwr["healthcare"]["name"](${BB});nwr["tourism"~"^(hotel|motel|hostel|guest_house)$"]["name"](${BB});nwr["leisure"~"^(fitness_centre|sports_centre)$"]["name"](${BB});nwr["office"]["name"](${BB});nwr["craft"]["name"](${BB}););out center tags;`;
+const ST_Q=`[out:json][timeout:240];way["highway"~"^(residential|unclassified|living_street|pedestrian|road)$"](${BB});out geom;`;
+async function overpass(q){
+  for(let i=0;i<10;i++){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),150000);
+    try{const r=await fetch(EPS[i%2],{method:'POST',body:'data='+encodeURIComponent(q),signal:ac.signal});if(r.ok){const j=await r.json();clearTimeout(to);return j}}catch(e){}
+    clearTimeout(to);await new Promise(s=>setTimeout(s,4000+i*2500))}
+  return null}
+async function save(path,obj){const b=new Blob([JSON.stringify(obj)],{type:'application/json'});let u=await sb.storage.from('files').upload(path,b,{contentType:'application/json',upsert:true});if(u.error)u=await sb.storage.from('files').upload(path,b,{contentType:'application/json',upsert:false});return!u.error}
+async function cached(path,what,q,build,force,small){
+  if(!force){const r=await sb.storage.from('files').download(path);if(!r.error){try{return JSON.parse(await r.data.text())}catch(e){}}}
+  status('Descargando '+what+' desde OpenStreetMap. Solo pasa la primera vez y puede tardar un par de minutos…',small);
+  const raw=await overpass(q);if(!raw)return null;
+  const o=build(raw);await save(path,o);return o}
+async function refresh(){const b=$('refresh');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque otra vez para confirmar (tarda unos minutos)';return}
+  status('Actualizando el mapa…');GEO=await cached(GEO_PATH,'el mapa base',GEO_Q,buildGeo,1)||GEO;if(GEO)drawBase();
+  const PL=await cached(PL_PATH,'los negocios de Guayaquil',PL_Q,buildPlaces,1);if(PL){prepare(PL);drawPanel();draw()}
+  STR=await cached(ST_PATH,'las calles',ST_Q,buildStreets,1)||STR;if(STR)drawStreets();status('')}
+
+/* geometry helpers: simplify, join ways of the same road, delta-encode as relative SVG path */
+function simplify(pts,T){if(pts.length<3)return pts;const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];while(st.length){const[a,b]=st.pop();let md=0,mi=-1;const[x1,y1]=pts[a],[x2,y2]=pts[b];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);for(let i=a+1;i<b;i++){const d=L<1e-9?Math.hypot(pts[i][0]-x1,pts[i][1]-y1):Math.abs(dy*pts[i][0]-dx*pts[i][1]+x2*y1-y2*x1)/L;if(d>md){md=d;mi=i}}if(md>T){keep[mi]=1;st.push([a,mi],[mi,b])}}return pts.filter((_,i)=>keep[i])}
+const geomOf=w=>w.geometry.map(p=>[p.lon,p.lat]);
+const pk=p=>p[0].toFixed(6)+','+p[1].toFixed(6);
+function stitch(segs){segs=segs.filter(s=>s.length>1);const ends=new Map();segs.forEach((s,i)=>{for(const p of[s[0],s[s.length-1]]){const kk=pk(p);(ends.get(kk)||ends.set(kk,[]).get(kk)).push(i)}});const used=new Uint8Array(segs.length),out=[];
+  const take=kk=>{for(const j of ends.get(kk)||[])if(!used[j])return j;return-1};
+  for(let i=0;i<segs.length;i++){if(used[i])continue;used[i]=1;let cur=segs[i];
+    for(let side=0;side<2;side++){for(;;){const e=pk(cur[cur.length-1]);if(e===pk(cur[0]))break;const j=take(e);if(j<0)break;used[j]=1;const s=segs[j];cur=pk(s[0])===e?cur.concat(s.slice(1)):cur.concat(s.slice().reverse().slice(1))}cur=cur.slice().reverse()}
+    out.push(cur)}return out}
+const enc=pts=>{let px=0,py=0;return pts.map(([x,y])=>{const a=Math.round(X(x)),b=Math.round(Y(y));const s=(a-px)+','+(b-py);px=a;py=b;return s}).join(' ')};
+const area=r=>{let a=0;for(let i=0;i<r.length-1;i++)a+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];return Math.abs(a/2)};
+function roads(ways,T){const by=new Map();for(const w of ways){const n=(w.tags&&w.tags.name)||'';(by.get(n)||by.set(n,[]).get(n)).push(geomOf(w))}
+  const out=[];for(const[n,segs]of by)for(const line of stitch(segs)){const s=simplify(line,T);if(s.length>1)out.push((n?n+'\t':'')+enc(s))}return out}
+function buildGeo(RAW){
+  const out={v:2,trunk:[],primary:[],secondary:[],tertiary:[],water:[],wet:[],park:[],coast:[],places:[]};const W={trunk:[],primary:[],secondary:[],tertiary:[]};
+  for(const e of RAW.elements){const t=e.tags||{};
+    if(e.type==='node'){if(t.place&&t.name)out.places.push([t.name,t.place,Math.round(X(e.lon)),Math.round(Y(e.lat))]);continue}
+    if(e.type==='way'&&t.highway){W[t.highway==='motorway'?'trunk':t.highway].push(e);continue}
+    if(t.natural==='coastline'){out.coast.push(geomOf(e));continue}
+    const L=t.natural==='wetland'?'wet':t.leisure==='park'?'park':'water';
+    const rings=e.type==='way'?[geomOf(e)]:stitch(e.members.filter(m=>m.type==='way'&&m.geometry&&m.role!=='inner').map(geomOf));
+    const rs=rings.filter(r=>area(r)>(L==='park'?2e-7:1e-6)).map(r=>simplify(r,0.00028)).filter(r=>r.length>3);if(rs.length)out[L].push(rs.map(enc).join('|'))}
+  for(const c of['trunk','primary','secondary','tertiary'])out[c]=roads(W[c],0.00025);
+  out.coast=stitch(out.coast).map(l=>enc(simplify(l,0.00028)));
+  return out}
+function buildStreets(RAW){return{v:1,q:roads(RAW.elements.filter(e=>e.type==='way'&&e.geometry),0.00012)}}
+function buildPlaces(RAW){
+  const p=[];const seen=new Set();
+  for(const e of RAW.elements){const t=e.tags||{};if(!t.name)continue;const c=classify(t);if(!c)continue;
+    const lat=e.lat??(e.center&&e.center.lat),lon=e.lon??(e.center&&e.center.lon);if(lat==null)continue;
+    const id=e.type[0]+e.id;if(seen.has(id))continue;seen.add(id);
+    p.push([id,t.name,c[0],c[1],Math.round(X(lon)*10)/10,Math.round(Y(lat)*10)/10,t.phone||t['contact:phone']||'',[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')])}
+  return{v:1,at:Date.now(),p}}
+
+/* ---------- join: OSM businesses + your field data + your lists ---------- */
+function prepare(PL){
   const lastBy=new Map();VIS.slice().sort((a,b)=>(a.en||0)-(b.en||0)).forEach(x=>{if(x.cid)lastBy.set(x.cid,x)});
   const rows=new Map(D.rows.map(r=>[r[0],r]));
-  PTS=[];
-  (D.ceibos||[]).forEach(c=>{if(c.lat==null)return;PTS.push({id:c.id,n:c.nombre,sec:c.rubro||'Comercio',tel:c.tel||'',dir:c.dir||'',area:c.area||'Los Ceibos',lat:c.lat,lng:c.lng,of:listaFor(c.rubro),src:c.fuente||''})});
-  Object.entries(D.ubic||{}).forEach(([id,u])=>{const r=rows.get(id);if(!r||u.lat==null)return;PTS.push({id,n:r[2],sec:r[3],tel:r[5],dir:u.dir||'',area:u.area||'',lat:u.lat,lng:u.lng,of:r[1]===8?7:r[1],src:'Lista '+String(r[1]).padStart(2,'0')})});
-  PTS.forEach(p=>{p.x=X(p.lng);p.y=Y(p.lat);const l=lastBy.get(p.id);if(l)p.est=l.estado});
-  const placed=new Set(Object.keys(D.ubic||{}));
+  const byTel=new Map(),byName=new Map();
+  D.rows.forEach(r=>{const t=phone(r[5]);if(t)(byTel.get(t)||byTel.set(t,[]).get(t)).push(r);const n=nkey(r[2]);if(n.length>=6)byName.set(n,(byName.get(n)||[]).concat([r]))});
+  PTS=[];const have=new Set(),placed=new Set();
+  const listOf=r=>({lid:r[0],lista:r[1],ltel:r[5],wa:!!r[6],zona:r[8]});
+  (D.ceibos||[]).forEach(c=>{if(c.lat==null)return;have.add(c.id.slice(2));PTS.push({id:c.id,n:c.nombre,sub:c.rubro||'Comercio',of:ofFor(c.rubro),x:X(c.lng),y:Y(c.lat),tel:c.tel||'',dir:c.dir||'',src:c.fuente||'OpenStreetMap'})});
+  Object.entries(D.ubic||{}).forEach(([id,u])=>{const r=rows.get(id);if(!r||u.lat==null)return;placed.add(id);PTS.push({id,n:r[2],sub:r[3],of:r[1]===8?7:r[1],x:X(u.lng),y:Y(u.lat),tel:r[5],dir:u.dir||'',src:'Lista '+String(r[1]).padStart(2,'0'),...listOf(r)})});
+  ((PL&&PL.p)||[]).forEach(q=>{const[id,n,of,sub,x,y,tel,dir]=q;if(have.has(id))return;
+    const o={id:'O-'+id,n,sub,of,x,y,tel,dir,src:'OpenStreetMap'};
+    const t=phone(tel);let m=t&&byTel.get(t);if(m&&m.length!==1)m=null;
+    if(!m){const k=nkey(n);const c=k.length>=6&&byName.get(k);if(c&&c.length===1)m=c}
+    if(m&&!placed.has(m[0][0])){Object.assign(o,listOf(m[0]));placed.add(m[0][0]);if(!o.tel)o.tel=m[0][5]}
+    PTS.push(o)});
+  PTS.forEach(p=>{const l=lastBy.get(p.id)||(p.lid&&lastBy.get(p.lid));if(l)p.est=l.estado;p.k=norm(p.n+' '+p.sub+' '+p.dir);p.d=String(p.tel).replace(/\D/g,'')});
   const z=new Map(),out=new Map();
   D.rows.forEach(r=>{if(placed.has(r[0]))return;const k=r[8]||'Sin zona';const tgt=ZC[k]?z:out;const o=tgt.get(k)||{name:k,n:0,wa:0,by:{}};o.n++;if(r[6])o.wa++;o.by[r[1]]=(o.by[r[1]]||0)+1;tgt.set(k,o)});
-  ZONES=[...z.values()].map(o=>({...o,lat:ZC[o.name][0],lng:ZC[o.name][1],x:X(ZC[o.name][1]),y:Y(ZC[o.name][0])})).sort((a,b)=>b.n-a.n);
+  ZONES=[...z.values()].map(o=>({...o,x:X(ZC[o.name][1]),y:Y(ZC[o.name][0])})).sort((a,b)=>b.n-a.n);
   OUT=[...out.values()].sort((a,b)=>b.n-a.n);
-  /* probable Ceibos by exchange: landline (04) 285, number not shared, not already placed */
   const cnt=new Map();D.rows.forEach(r=>{const d=String(r[5]).replace(/\D/g,'');cnt.set(d,(cnt.get(d)||0)+1)});
   D.prob=D.rows.filter(r=>{const d=String(r[5]).replace(/\D/g,'');return d.startsWith('04285')&&cnt.get(d)===1&&!placed.has(r[0])&&!OUTSIDE.has(r[0])}).length;
+  /* nearest barrio for each business (within about 1.5 km) */
+  const pl=((GEO&&GEO.places)||[]).filter(p=>p[1]!=='town'&&p[1]!=='village');const h=new Map();
+  PTS.forEach(p=>{let b=null,bd=135*135;for(const q of pl){const dx=q[2]-p.x,dy=q[3]-p.y,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;b=q}}if(b){const o=h.get(b[0])||{name:b[0],x:b[2],y:b[3],n:0};o.n++;h.set(b[0],o)}});
+  HOODS=[...h.values()].sort((a,b)=>b.n-a.n).slice(0,14);
 }
 
-/* ---------- base map: OpenStreetMap, fetched once and kept in the Consola's private storage ---------- */
-async function loadGeo(){
-  const r=await sb.storage.from('files').download(GEO_PATH);
-  if(!r.error){try{return JSON.parse(await r.data.text())}catch(e){}}
-  status('Descargando el mapa de Guayaquil desde OpenStreetMap. Solo pasa la primera vez y puede tardar un minuto…');
-  const bb='-2.33,-80.06,-1.99,-79.80';
-  const q=`[out:json][timeout:120];(way["highway"~"^(motorway|trunk|primary|secondary)$"](${bb});way["natural"="water"](${bb});relation["natural"="water"](${bb});way["waterway"="riverbank"](${bb});relation["waterway"="riverbank"](${bb});way["natural"="wetland"](${bb});relation["natural"="wetland"](${bb});way["natural"="coastline"](${bb}););out geom;`;
-  const eps=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
-  let raw=null;
-  for(let i=0;i<10&&!raw;i++){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),75000);try{const res=await fetch(eps[i%2?1:0],{method:'POST',body:'data='+encodeURIComponent(q),signal:ac.signal});if(res.ok)raw=await res.json()}catch(e){}clearTimeout(to);if(!raw)await new Promise(s=>setTimeout(s,4000+i*2000))}
-  if(!raw){status('No se pudo descargar el mapa base. Los puntos se ven igual; recargue más tarde para el fondo.');return null}
-  const g=buildGeo(raw);
-  const blob=new Blob([JSON.stringify(g)],{type:'application/json'});
-  let u=await sb.storage.from('files').upload(GEO_PATH,blob,{contentType:'application/json',upsert:true});
-  if(u.error)await sb.storage.from('files').upload(GEO_PATH,blob,{contentType:'application/json',upsert:false});
-  return g;
-}
-function buildGeo(RAW){
-  const T=0.0003;
-  const dp=pts=>{if(pts.length<3)return pts;const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];while(st.length){const[a,b]=st.pop();let md=0,mi=-1;const[x1,y1]=pts[a],[x2,y2]=pts[b];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);for(let i=a+1;i<b;i++){const d=L<1e-9?Math.hypot(pts[i][0]-x1,pts[i][1]-y1):Math.abs(dy*pts[i][0]-dx*pts[i][1]+x2*y1-y2*x1)/L;if(d>md){md=d;mi=i}}if(md>T){keep[mi]=1;st.push([a,mi],[mi,b])}}return pts.filter((_,i)=>keep[i])};
-  const g=w=>w.geometry.map(p=>[p.lon,p.lat]);
-  const k=p=>p[0].toFixed(6)+','+p[1].toFixed(6);
-  const stitch=segs=>{segs=segs.filter(s=>s.length>1).map(s=>s.slice());const out=[];while(segs.length){let cur=segs.pop();let grew=true;while(grew){grew=false;const e=k(cur[cur.length-1]),b=k(cur[0]);if(e===b)break;for(let i=0;i<segs.length;i++){const s=segs[i];const s0=k(s[0]),s1=k(s[s.length-1]);if(s0===e)cur=cur.concat(s.slice(1));else if(s1===e)cur=cur.concat(s.slice().reverse().slice(1));else if(s1===b)cur=s.concat(cur.slice(1));else if(s0===b)cur=s.slice().reverse().concat(cur.slice(1));else continue;segs.splice(i,1);grew=true;break}}out.push(cur)}return out};
-  const enc=pts=>{let px=0,py=0;return pts.map(([x,y])=>{const a=Math.round((x+80.06)*1e4),b=Math.round((-1.99-y)*1e4);const s=(a-px)+','+(b-py);px=a;py=b;return s}).join(' ')};
-  const area=r=>{let a=0;for(let i=0;i<r.length-1;i++)a+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];return Math.abs(a/2)};
-  const segs={trunk:[],primary:[],secondary:[]};const out={v:1,trunk:[],primary:[],secondary:[],water:[],wet:[],coast:[]};
-  for(const e of RAW.elements){const t=e.tags||{};
-    if(e.type==='way'&&t.highway){segs[t.highway==='motorway'?'trunk':t.highway].push(g(e))}
-    else if(t.natural==='coastline')out.coast.push(g(e));
-    else{const L=t.natural==='wetland'?'wet':'water';const rings=e.type==='way'?[g(e)]:stitch(e.members.filter(m=>m.type==='way'&&m.geometry&&m.role!=='inner').map(g));
-      const rs=rings.filter(r=>area(r)>1e-6).map(dp).filter(r=>r.length>3);if(rs.length)out[L].push(rs.map(enc).join('|'))}}
-  for(const c of ['trunk','primary','secondary'])out[c]=stitch(segs[c]).map(dp).map(enc);
-  out.coast=stitch(out.coast).map(dp).map(enc);
-  return out;
-}
-const pathOf=s=>{const i=s.indexOf(' ');return i<0?'M'+s:'M'+s.slice(0,i)+'l'+s.slice(i+1)};
+/* ---------- drawing: SVG base + canvas lights and labels ---------- */
+const box=$('mapBox'),cv=$('cv'),ctx=cv.getContext('2d');let DPR=1;
+function sizeCanvas(){DPR=Math.min(window.devicePixelRatio||1,2);cv.width=box.clientWidth*DPR;cv.height=box.clientHeight*DPR}
+const body=s=>{const i=s.indexOf('\t');return i<0?s:s.slice(i+1)};
+const pathOf=s=>{s=body(s);const i=s.indexOf(' ');return i<0?'M'+s:'M'+s.slice(0,i)+'l'+s.slice(i+1)};
+const P=(arr,cls,close)=>arr&&arr.length?`<path class="${cls}" d="${arr.map(s=>s.split('|').map(r=>pathOf(r)+(close?'z':'')).join('')).join('')}"/>`:'';
+/* a street label sits at the middle of its line; longer and bigger roads win */
+function addLabels(arr,rank,minLen){for(const s of arr||[]){const i=s.indexOf('\t');if(i<0)continue;const name=s.slice(0,i),pts=[];let x=0,y=0,len=0;
+  for(const pr of s.slice(i+1).split(' ')){const c=pr.indexOf(',');const dx=+pr.slice(0,c),dy=+pr.slice(c+1);if(pts.length)len+=Math.hypot(dx,dy);x+=dx;y+=dy;pts.push([x,y])}
+  if(len<minLen||pts.length<2)continue;const m=Math.floor((pts.length-1)/2),a=pts[m],b=pts[m+1];let ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
+  RL.push({n:name,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,r:rank,ang,len,k:norm(name)})}}
 function drawBase(){
-  const P=(arr,cls,close)=>arr.length?`<path class="${cls}" d="${arr.map(s=>s.split('|').map(r=>pathOf(r)+(close?'z':'')).join('')).join('')}"/>`:'';
-  $('base').innerHTML=P(GEO.wet,'wet',1)+P(GEO.water,'water',1)+P(GEO.coast,'coast',0)+P(GEO.secondary,'rd s',0)+P(GEO.primary,'rd p',0)+P(GEO.trunk,'rd t',0);
-}
-
-/* ---------- overlay: Los Ceibos, distance rings, list zones, points, visits ---------- */
+  $('nature').innerHTML=P(GEO.park,'park',1)+P(GEO.wet,'wet',1)+P(GEO.water,'water',1)+P(GEO.coast,'coast',0);
+  $('roads').innerHTML=P(GEO.tertiary,'rd r',0)+P(GEO.secondary,'rd s',0)+P(GEO.primary,'rd p',0)+P(GEO.trunk,'rd t',0);
+  RL=RL.filter(l=>l.r>=4);addLabels(GEO.trunk,0,40);addLabels(GEO.primary,1,40);addLabels(GEO.secondary,2,30);addLabels(GEO.tertiary,3,20);RL.sort((a,b)=>a.r-b.r||b.len-a.len)}
+function drawStreets(){$('streets').innerHTML=P(STR.q,'rd q',0);RL=RL.filter(l=>l.r<4);addLabels(STR.q,4,12);RL.sort((a,b)=>a.r-b.r||b.len-a.len);apply();draw()}
 const ringPath=r=>'M'+r.map(([lng,lat])=>X(lng).toFixed(1)+' '+Y(lat).toFixed(1)).join('L')+'z';
-function centroid(r){let x=0,y=0;r.forEach(([lng,lat])=>{x+=X(lng);y+=Y(lat)});return[x/r.length,y/r.length]}
-const CC=centroid(RINGS.LC);
-function drawPoints(){
-  const k=view.k;let h='';
-  h+=`<path class="zone-lc" d="${ringPath(RINGS.LC)}"/><path class="zone-sub" d="${ringPath(RINGS.CN)}"/><path class="zone-sub" d="${ringPath(RINGS.SC)}"/>`;
-  if($('lRing').checked)[2,5,10].forEach(km=>{const r=km*KM;h+=`<circle class="ring" cx="${CC[0]}" cy="${CC[1]}" r="${r}"/><text class="ringlbl" x="${CC[0]+r*.71+6/k}" y="${CC[1]-r*.71}" style="font-size:${11/k}px">${km} km</text>`});
-  if($('lZon').checked){const mx=Math.max(...ZONES.map(z=>z.n),1);
-    ZONES.forEach(z=>{const r=(8+Math.sqrt(z.n/mx)*46)/k;h+=`<circle class="bub${selZone===z.name?' sel':''}" data-z="${esc(z.name)}" cx="${z.x}" cy="${z.y}" r="${r}"/><text class="bublbl" x="${z.x}" y="${z.y-r-14/k}" text-anchor="middle" style="font-size:${12/k}px;stroke-width:${3/k}px">${esc(z.name)}</text><text class="bubn" x="${z.x}" y="${z.y-r-2/k}" text-anchor="middle" style="font-size:${11/k}px;stroke-width:${3/k}px">${nf(z.n)} empresas</text>`});
-    if(D&&D.prob){const r=14/k;h+=`<circle class="prob" cx="${CC[0]-260}" cy="${CC[1]+40}" r="${r}"/><text class="problbl" x="${CC[0]-260}" y="${CC[1]+40+r+12/k}" text-anchor="middle" style="font-size:${11/k}px;stroke-width:${3/k}px">+${D.prob} probables (285)</text>`}}
-  $('ov').innerHTML=h;
-  let p='';
-  if($('lPts').checked)PTS.forEach(o=>{if(hide.has(o.of))return;const r=(o.id===selId?6.5:4.2)/Math.sqrt(k);p+=`<circle class="pt${o.id===selId?' sel':''}" cx="${o.x}" cy="${o.y}" r="${Math.max(r,1.2)}" fill="${OFFERS[o.of][1]}"/><circle class="hit" data-id="${esc(o.id)}" cx="${o.x}" cy="${o.y}" r="${Math.max(10/k,2)}"/>`});
-  if($('lVis').checked)VIS.forEach(v=>{if(v.lat==null||v.lng==null||!STC[v.estado])return;p+=`<circle class="vis" cx="${X(v.lng)}" cy="${Y(v.lat)}" r="${9/Math.sqrt(k)}" stroke="${STC[v.estado]}"/>`});
-  $('pts').innerHTML=p;
+const CC=(()=>{let x=0,y=0;RINGS.LC.forEach(([lng,lat])=>{x+=X(lng);y+=Y(lat)});return[x/RINGS.LC.length,y/RINGS.LC.length]})();
+function drawOverlay(){let h=`<path class="zone-lc" d="${ringPath(RINGS.LC)}"/>`;if($('lRing').checked)[2,5,10].forEach(km=>h+=`<circle class="ring" cx="${CC[0]}" cy="${CC[1]}" r="${km*KM}"/>`);$('ov').innerHTML=h}
+const S=(x,y)=>[(x*view.k+view.tx)*DPR,(y*view.k+view.ty)*DPR];
+function visible(p){return!hide.has(p.of)&&(!$('lList').checked||p.lid)}
+const UI='Hanken Grotesk,system-ui,sans-serif',SERIF='Libre Caslon Display,Georgia,serif';
+function draw(){
+  const W=cv.width,H=cv.height,k=view.k;ctx.clearRect(0,0,W,H);
+  const r=Math.min(Math.max(.9+k*.9,1.1),6.5)*DPR,glow=k<2.2;
+  ctx.globalCompositeOperation=glow?'lighter':'source-over';
+  for(const p of PTS){if(!visible(p))continue;const[sx,sy]=S(p.x,p.y);if(sx<-10||sy<-10||sx>W+10||sy>H+10)continue;
+    ctx.fillStyle=OF[p.of][1];ctx.globalAlpha=glow?.75:1;ctx.beginPath();ctx.arc(sx,sy,p.lid?r*1.25:r,0,6.283);ctx.fill();
+    if(!glow){ctx.globalAlpha=1;ctx.lineWidth=DPR;ctx.strokeStyle='#05070b';ctx.stroke()}}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.2*DPR;
+  for(const p of PTS){if(!p.lid||!visible(p))continue;const[sx,sy]=S(p.x,p.y);if(sx<-10||sy<-10||sx>W+10||sy>H+10)continue;ctx.beginPath();ctx.arc(sx,sy,r*1.25+2.5*DPR,0,6.283);ctx.stroke()}
+  if($('lVis').checked)for(const v of VIS){if(v.lat==null||!STC[v.estado])continue;const[sx,sy]=S(X(v.lng),Y(v.lat));ctx.strokeStyle=STC[v.estado];ctx.lineWidth=2*DPR;ctx.beginPath();ctx.arc(sx,sy,r+6*DPR,0,6.283);ctx.stroke()}
+  if(sel){const[sx,sy]=S(sel.x,sel.y);ctx.strokeStyle='#fff';ctx.lineWidth=2.5*DPR;ctx.beginPath();ctx.arc(sx,sy,r+7*DPR,0,6.283);ctx.stroke()}
+  const boxes=[];const free=(x,y,w,h)=>{for(const b of boxes)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;boxes.push([x,y,w,h]);return true};
+  const halo=()=>{ctx.lineWidth=3.5*DPR;ctx.strokeStyle='rgba(5,7,11,.92)';ctx.lineJoin='round'};
+  const label=(txt,x,y,size,font,fill,center)=>{ctx.font=font;const w=ctx.measureText(txt).width,h=size*DPR;const lx=center?x-w/2:x;if(!free(lx-3*DPR,y-h,w+6*DPR,h*1.3))return false;halo();ctx.strokeText(txt,lx,y);ctx.fillStyle=fill;ctx.fillText(txt,lx,y);return true};
+  if(sel){const[sx,sy]=S(sel.x,sel.y);label(sel.n,sx+12*DPR,sy+4*DPR,13,`600 ${13*DPR}px ${UI}`,'#fff')}
+  if($('lZon').checked){const mx=Math.max(...ZONES.map(z=>z.n),1);for(const z of ZONES){const[sx,sy]=S(z.x,z.y);const rr=(10+Math.sqrt(z.n/mx)*48)*DPR;ctx.fillStyle=selZone===z.name?'rgba(127,169,255,.28)':'rgba(127,169,255,.13)';ctx.strokeStyle='rgba(127,169,255,.75)';ctx.lineWidth=DPR;ctx.beginPath();ctx.arc(sx,sy,rr,0,6.283);ctx.fill();ctx.stroke();
+      label(z.name+' · '+nf(z.n),sx,sy-rr-5*DPR,12,`600 ${12*DPR}px ${UI}`,'#ECEEF3',true)}
+    if(D.prob){const[sx,sy]=S(CC[0]-240,CC[1]+40);ctx.setLineDash([3*DPR,3*DPR]);ctx.strokeStyle='#E3B45C';ctx.lineWidth=1.2*DPR;ctx.beginPath();ctx.arc(sx,sy,13*DPR,0,6.283);ctx.stroke();ctx.setLineDash([]);label('+'+D.prob+' probables (285)',sx,sy+28*DPR,11.5,`600 ${11.5*DPR}px ${UI}`,'#E3B45C',true)}}
+  if($('lRing').checked)[2,5,10].forEach(km=>{const[sx,sy]=S(CC[0]+km*KM*.71,CC[1]-km*KM*.71);label(km+' km',sx+4*DPR,sy,11,`500 ${11*DPR}px ${UI}`,'rgba(236,238,243,.6)')});
+  if($('lLbl').checked&&GEO&&GEO.places){
+    const sz=k<.8?13:15;
+    for(const p of GEO.places){if(!(p[1]==='town'||p[1]==='suburb'||p[1]==='village'))continue;const[sx,sy]=S(p[2],p[3]);if(sx<0||sy<0||sx>W||sy>H)continue;label(p[0],sx,sy,sz,`${sz*DPR}px ${SERIF}`,'rgba(236,238,243,.85)',true)}
+    if(k>.9)for(const p of GEO.places){if(!(p[1]==='neighbourhood'||p[1]==='quarter'))continue;const[sx,sy]=S(p[2],p[3]);if(sx<0||sy<0||sx>W||sy>H)continue;label(p[0],sx,sy,12.5,`${12.5*DPR}px ${SERIF}`,'rgba(236,238,243,.62)',true)}}
+  /* street names, rotated along the street, bigger roads first */
+  if($('lCalle').checked){const lim=[1.1,1.8,2.8,3.8,5.5];const seen=new Set();ctx.textBaseline='middle';
+    for(const l of RL){if(k<lim[l.r])continue;const[sx,sy]=S(l.x,l.y);if(sx<0||sy<0||sx>W||sy>H)continue;
+      const key=l.n+'|'+Math.round(sx/(260*DPR))+'|'+Math.round(sy/(260*DPR));if(seen.has(key))continue;
+      const size=l.r<2?11.5:10.5;ctx.font=`${l.r<2?600:500} ${size*DPR}px ${UI}`;const w=ctx.measureText(l.n).width;
+      if(w/DPR>l.len*k*1.1)continue;const ca=Math.abs(Math.cos(l.ang)),sa=Math.abs(Math.sin(l.ang)),bw=w*ca+size*DPR*sa,bh=w*sa+size*DPR*ca;
+      if(!free(sx-bw/2,sy-bh/2,bw,bh))continue;seen.add(key);
+      ctx.save();ctx.translate(sx,sy);ctx.rotate(l.ang);halo();ctx.strokeText(l.n,-w/2,0);ctx.fillStyle=l.r<2?'rgba(214,219,230,.82)':'rgba(170,178,194,.72)';ctx.fillText(l.n,-w/2,0);ctx.restore()}
+    ctx.textBaseline='alphabetic'}
+  if(k>4.5){const f=`500 ${11.5*DPR}px ${UI}`;for(const p of PTS){if(!visible(p))continue;const[sx,sy]=S(p.x,p.y);if(sx<0||sy<0||sx>W||sy>H)continue;label(p.n,sx+r+4*DPR,sy+4*DPR,11.5,f,'rgba(236,238,243,.8)')}}
 }
 
 /* ---------- panel ---------- */
 function drawPanel(){
-  const inZones=ZONES.reduce((a,z)=>a+z.n,0),out=OUT.reduce((a,z)=>a+z.n,0);
-  const vis=VIS.filter(v=>v.lat!=null).length;
-  $('kpis').innerHTML=[[PTS.length,'ubicadas en el mapa'],[inZones,'con zona aproximada'],[out,'sin zona en el mapa'],[vis,'visitas con ubicación']].map(([n,l])=>`<div class="kpi"><b>${nf(n)}</b><span>${l}</span></div>`).join('');
+  const lists=PTS.filter(p=>p.lid).length,vis=VIS.filter(v=>v.lat!=null).length;
+  $('kpis').innerHTML=[[PTS.length,'negocios en el mapa'],[lists,'de sus listas, ubicados'],[ZONES.reduce((a,z)=>a+z.n,0)+OUT.reduce((a,z)=>a+z.n,0),'de sus listas sin dirección'],[vis,'visitas con ubicación']].map(([n,l])=>`<div class="kpi"><b>${nf(n)}</b><span>${l}</span></div>`).join('');
   const cnt={};PTS.forEach(p=>cnt[p.of]=(cnt[p.of]||0)+1);
-  $('leg').innerHTML=Object.entries(OFFERS).filter(([k])=>cnt[k]).map(([k,[n,c]])=>`<button data-of="${k}" class="${hide.has(+k)?'off':''}" aria-pressed="${!hide.has(+k)}"><i style="background:${c}"></i><span>${n}</span><em>${cnt[k]||0}</em></button>`).join('');
-  const mx=Math.max(...ZONES.map(z=>z.n),1);
-  $('zbars').innerHTML=ZONES.map(z=>`<button class="bar" data-z="${esc(z.name)}"><span class="t"><s style="width:${(z.n/mx*100).toFixed(1)}%"></s><span>${esc(z.name)}</span></span><b>${nf(z.n)}</b></button>`).join('');
-  $('outNote').textContent=OUT.length?'Fuera del mapa o sin zona: '+OUT.map(z=>(z.name==='Guayaquil'?'«Guayaquil» sin barrio':z.name)+' '+nf(z.n)).join(' · ')+'.':'';
+  $('chips').innerHTML=Object.entries(OF).filter(([k])=>cnt[k]).map(([k,[n,c]])=>`<button class="chip${hide.has(+k)?' off':''}" data-of="${k}" aria-pressed="${!hide.has(+k)}"><i style="background:${c};color:${c}"></i>${n} <em>${nf(cnt[k])}</em></button>`).join('');
+  const hm=Math.max(...HOODS.map(h=>h.n),1);
+  $('hood').innerHTML=HOODS.map((h,i)=>`<button class="bar" data-h="${i}"><span class="t"><s style="width:${(h.n/hm*100).toFixed(1)}%"></s><span>${esc(h.name)}</span></span><b>${nf(h.n)}</b></button>`).join('')||'<p class="note">Sin barrios en el mapa base.</p>';
+  const zm=Math.max(...ZONES.map(z=>z.n),1);
+  $('zbars').innerHTML=ZONES.map(z=>`<button class="bar" data-z="${esc(z.name)}"><span class="t"><s style="width:${(z.n/zm*100).toFixed(1)}%"></s><span>${esc(z.name)}</span></span><b>${nf(z.n)}</b></button>`).join('');
+  $('outNote').textContent=OUT.length?'Sin zona que se pueda ubicar: '+OUT.map(z=>(z.name==='Guayaquil'?'«Guayaquil» sin barrio':z.name)+' '+nf(z.n)).join(' · ')+'.':'';
 }
-function showPoint(o){
-  const est=o.est?`<span class="stamp s-${o.est}">${ST[o.est]}</span>`:'';
-  const tel=o.tel?`<div class="m">${esc(o.tel)}</div>`:'<div class="m">Sin teléfono registrado</div>';
-  $('card').innerHTML=`<div class="card"><h2>${esc(o.n)}</h2><div class="m">${esc(o.sec)} · ${esc(o.area)}${o.dir?' · '+esc(o.dir):''}</div>${tel}${est}<div class="m" style="margin-top:6px">Oferta: ${esc(OFFERS[o.of][0])} · Fuente: ${esc(o.src)}</div><div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lng}" target="_blank" rel="noopener">Abrir en Google Maps</a><a href="ruta.html">Registrar visita</a></div></div>`;
-  $('side').classList.remove('min');
-}
+function showPoint(p){
+  sel=p;selZone=null;const L=D.listas||{};
+  const badges=(p.lid?`<span class="badge b-list">En su lista ${String(p.lista).padStart(2,'0')} · ${esc(L[p.lista]||'')}</span>`:'')+(p.est?`<span class="badge s-${p.est}">${ST[p.est]}</span>`:'');
+  const lat=LAT(p.y).toFixed(6),lng=LNG(p.x).toFixed(6);
+  $('card').innerHTML=`<div class="card"><h2>${esc(p.n)}</h2><div class="m">${esc(p.sub)}${p.dir?' · '+esc(p.dir):''}</div><div class="m">${p.tel?esc(p.tel):'Sin teléfono registrado'}</div>${badges}<div class="m" style="margin-top:6px">Oferta Blu: ${esc(OF[p.of][0])} · Fuente: ${esc(p.src)}</div><div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener">Abrir en Google Maps</a><a href="ruta.html">Registrar visita</a></div></div>`;
+  $('side').classList.remove('min');draw()}
 function showZone(z){
-  const L=D.listas||{};
+  sel=null;selZone=z.name;const L=D.listas||{};
   const rows=Object.entries(z.by).sort((a,b)=>b[1]-a[1]).map(([l,n])=>`<div class="m">Lista ${String(l).padStart(2,'0')} · ${esc(L[l]||'')}: <b style="color:var(--fg)">${nf(n)}</b></div>`).join('');
-  $('card').innerHTML=`<div class="card"><h2>${esc(z.name)}</h2><div class="m">${nf(z.n)} empresas de las listas · ${nf(z.wa)} con WhatsApp. Ubicación aproximada: las listas no traen dirección.</div><div style="margin-top:8px">${rows}</div><div class="acts"><a href="ruta.html">Ver en Ruta de campo</a></div></div>`;
-  $('side').classList.remove('min');
-}
+  $('card').innerHTML=`<div class="card"><h2>${esc(z.name)}</h2><div class="m">${nf(z.n)} empresas de sus listas sin dirección · ${nf(z.wa)} con WhatsApp. La burbuja marca el centro aproximado de la zona.</div><div style="margin-top:8px">${rows}</div><div class="acts"><a href="ruta.html">Ver en Ruta de campo</a></div></div>`;
+  $('side').classList.remove('min');draw()}
+
+/* ---------- search: businesses and streets ---------- */
+$('q').addEventListener('input',()=>{const q=norm($('q').value).trim(),d=$('q').value.replace(/\D/g,'');const res=$('res');
+  if(q.length<2){res.classList.add('hidden');return}
+  const m=PTS.filter(p=>p.k.includes(q)||(d.length>=5&&p.d.includes(d))).slice(0,10);
+  const st=[];const seen=new Set();for(const l of RL){if(st.length>=4)break;if(l.k.includes(q)&&!seen.has(l.n)){seen.add(l.n);st.push(l)}}
+  res.innerHTML=(m.map(p=>`<button data-id="${esc(p.id)}">${esc(p.n)}<small>${esc(p.sub)}${p.lid?' · en su lista':''}</small></button>`).join('')+st.map((l,i)=>`<button data-st="${RL.indexOf(l)}">${esc(l.n)}<small>Calle</small></button>`).join(''))||'<p class="note" style="padding:8px 12px;margin:0">Nada con ese nombre en el mapa.</p>';
+  res.classList.remove('hidden')});
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('res').classList.add('hidden');
+  if(b.dataset.st){const l=RL[+b.dataset.st];flyTo(l.x,l.y,Math.max(view.k,6));return}
+  const p=PTS.find(x=>x.id===b.dataset.id);if(!p)return;flyTo(p.x,p.y,7);showPoint(p)});
 
 /* ---------- pan and zoom ---------- */
-const box=$('mapBox'),svg=$('map');
-function apply(){$('vp').setAttribute('transform',`translate(${view.tx} ${view.ty}) scale(${view.k})`)}
-let redrawT=0;function changed(){apply();cancelAnimationFrame(redrawT);redrawT=requestAnimationFrame(drawPoints)}
+function apply(){$('vp').setAttribute('transform',`translate(${view.tx} ${view.ty}) scale(${view.k})`);const s=$('streets');s.style.display=$('lCalle').checked&&view.k>.75?'':'none';s.classList.toggle('near',view.k>3)}
+let raf=0;function changed(){apply();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 function fit(x0,y0,x1,y1){const W=box.clientWidth||800,H=box.clientHeight||600;const k=Math.min(W/(x1-x0),H/(y1-y0));view.k=k;view.tx=(W-(x1-x0)*k)/2-x0*k;view.ty=(H-(y1-y0)*k)/2-y0*k;changed()}
-function fitCity(){fit(600,860,2350,2560)}
-function fitCeibos(){const xs=RINGS.LC.map(p=>X(p[0])),ys=RINGS.LC.map(p=>Y(p[1]));fit(Math.min(...xs)-60,Math.min(...ys)-60,Math.max(...xs)+60,Math.max(...ys)+60)}
-function zoomAt(f,cx,cy){const k=Math.min(Math.max(view.k*f,0.12),40);f=k/view.k;view.tx=cx-(cx-view.tx)*f;view.ty=cy-(cy-view.ty)*f;view.k=k;changed()}
-box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+function flyTo(x,y,k){const W=box.clientWidth,H=box.clientHeight;view.k=k;view.tx=W/2-x*k;view.ty=H/2-y*k;changed()}
+function fitCity(){fit(700,700,2450,2600)}
+function fitCeibos(){const xs=RINGS.LC.map(p=>X(p[0])),ys=RINGS.LC.map(p=>Y(p[1]));fit(Math.min(...xs)-50,Math.min(...ys)-50,Math.max(...xs)+50,Math.max(...ys)+50)}
+function zoomAt(f,cx,cy){const k=Math.min(Math.max(view.k*f,0.15),60);f=k/view.k;view.tx=cx-(cx-view.tx)*f;view.ty=cy-(cy-view.ty)*f;view.k=k;changed()}
+function nearest(cx,cy,px){let b=null,bd=px*px;for(const p of PTS){if(!visible(p))continue;const sx=p.x*view.k+view.tx,sy=p.y*view.k+view.ty,dd=(sx-cx)**2+(sy-cy)**2;if(dd<bd){bd=dd;b=p}}return b}
+function zoneAt(cx,cy){if(!$('lZon').checked)return null;const mx=Math.max(...ZONES.map(z=>z.n),1);for(const z of ZONES){const sx=z.x*view.k+view.tx,sy=z.y*view.k+view.ty,rr=10+Math.sqrt(z.n/mx)*48;if((sx-cx)**2+(sy-cy)**2<rr*rr)return z}return null}
+box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0016),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 const ptrs=new Map();let moved=0,pinch=null;
-box.addEventListener('pointerdown',e=>{if(e.target.closest('.ctrls'))return;box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}box.classList.add('drag')});
-box.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const r=box.getBoundingClientRect();
+box.addEventListener('pointerdown',e=>{if(e.target.closest('.ctrls'))return;box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}box.classList.add('drag');$('tip').classList.add('hidden')});
+box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();const p=ptrs.get(e.pointerId);
+  if(!p){if(e.pointerType!=='mouse'||!PTS.length)return;const h=nearest(e.clientX-r.left,e.clientY-r.top,9),tip=$('tip');
+    if(h){tip.innerHTML=`${esc(h.n)}<small>${esc(h.sub)}</small>`;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.classList.remove('hidden');box.style.cursor='pointer'}else{tip.classList.add('hidden');box.style.cursor=''}return}
   if(ptrs.size===2&&pinch){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch.d=d;moved=9;return}
-  const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;view.tx+=dx;view.ty+=dy;apply()});
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){box.classList.remove('drag');changed()}};
-box.addEventListener('pointerup',e=>{const wasTap=moved<6&&ptrs.size===1;up(e);if(!wasTap)return;
-  const el=document.elementFromPoint(e.clientX,e.clientY);
-  const id=el&&el.getAttribute&&el.getAttribute('data-id'),z=el&&el.getAttribute&&el.getAttribute('data-z');
-  if(id){const o=PTS.find(p=>p.id===id);if(o){selId=o.id;selZone=null;showPoint(o);drawPoints()}}
-  else if(z){const o=ZONES.find(x=>x.name===z);if(o){selZone=o.name;selId=null;showZone(o);drawPoints()}}});
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;view.tx+=dx;view.ty+=dy;changed()});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)box.classList.remove('drag')};
+box.addEventListener('pointerup',e=>{const tap=moved<6&&ptrs.size===1;up(e);if(!tap||e.target.closest('.ctrls'))return;const r=box.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;
+  const p=nearest(cx,cy,e.pointerType==='mouse'?10:18);if(p){showPoint(p);return}const z=zoneAt(cx,cy);if(z)showZone(z)});
 box.addEventListener('pointercancel',up);
-$('zin').onclick=()=>zoomAt(1.6,box.clientWidth/2,box.clientHeight/2);
-$('zout').onclick=()=>zoomAt(1/1.6,box.clientWidth/2,box.clientHeight/2);
+box.addEventListener('pointerleave',()=>$('tip').classList.add('hidden'));
+$('zin').onclick=()=>zoomAt(1.7,box.clientWidth/2,box.clientHeight/2);
+$('zout').onclick=()=>zoomAt(1/1.7,box.clientWidth/2,box.clientHeight/2);
 $('vCity').onclick=fitCity;$('vCeibos').onclick=fitCeibos;
-['lPts','lZon','lVis','lRing'].forEach(i=>$(i).addEventListener('change',drawPoints));
-$('leg').addEventListener('click',e=>{const b=e.target.closest('button[data-of]');if(!b)return;const k=+b.dataset.of;hide.has(k)?hide.delete(k):hide.add(k);drawPanel();drawPoints()});
-$('zbars').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=ZONES.find(x=>x.name===b.dataset.z);if(!z)return;selZone=z.name;selId=null;showZone(z);const s=380;fit(z.x-s,z.y-s,z.x+s,z.y+s)});
+['lList','lZon','lVis','lLbl'].forEach(i=>$(i).addEventListener('change',draw));
+$('lCalle').addEventListener('change',()=>{apply();draw()});
+$('lRing').addEventListener('change',()=>{drawOverlay();draw()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-of]');if(!b)return;const k=+b.dataset.of;hide.has(k)?hide.delete(k):hide.add(k);drawPanel();draw()});
+$('hood').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=HOODS[+b.dataset.h];flyTo(h.x,h.y,3.2)});
+$('zbars').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=ZONES.find(x=>x.name===b.dataset.z);if(!z)return;$('lZon').checked=true;flyTo(z.x,z.y,1.4);showZone(z)});
 $('grip').onclick=()=>$('side').classList.toggle('min');
-new ResizeObserver(()=>{if(!D)fitCity()}).observe(box);
+new ResizeObserver(()=>{sizeCanvas();if(!PTS.length)fitCity();else draw()}).observe(box);
+document.fonts&&document.fonts.ready.then(()=>draw());
 }
 </script>
 </body>
