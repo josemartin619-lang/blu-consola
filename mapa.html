@@ -323,7 +323,7 @@ function addLabels(arr,rank,minLen){for(const s of arr||[]){const i=s.indexOf('\
   for(const pr of s.slice(i+1).split(' ')){const c=pr.indexOf(',');const dx=+pr.slice(0,c),dy=+pr.slice(c+1);if(pts.length)len+=Math.hypot(dx,dy);x+=dx;y+=dy;pts.push([x,y])}
   if(len<minLen||pts.length<2)continue;const m=Math.floor((pts.length-1)/2),a=pts[m],b=pts[m+1];let ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
   RL.push({n:name,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,r:rank,ang,len,k:norm(name)})}}
-const BADPL=/hospital|polic|terminal|centro comercial|mall|plaza|estadio|aeropuerto|universidad|colegio|cuartel|\bpj\b/i;
+const BADPL=/pendiente|hospital|polic|terminal|centro comercial|mall|plaza|estadio|aeropuerto|universidad|colegio|cuartel|\bpj\b/i;
 function drawBase(){
   GEO.places=GEO.places.filter(p=>!BADPL.test(p[0]));
   $('nature').innerHTML=P(GEO.park,'park',1)+P(GEO.wet,'wet',1)+P(GEO.water,'water',1)+P(GEO.coast,'coast',0);
