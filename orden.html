@@ -531,7 +531,7 @@ function refetch(){if(writing)return;Object.keys(subs).forEach(function(col){if(
 var hiddenAt=0;document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>10000)refetch()});
 setInterval(function(){if(!document.hidden)refetch()},60000);
 window.__signOut=function(){sb.auth.signOut().then(function(){location.replace('./')})};
-/* ---- agent: DeepSeek through the orden-agent edge function (the key never reaches the page) ---- */
+/* ---- agent: Claude (Haiku 5.5) through the orden-agent edge function (the key never reaches the page) ---- */
 function oaiTools(tools){return tools.map(function(t){return{type:'function',function:{name:t.name,description:t.description,parameters:t.inputSchema||{type:'object',properties:{}}}}})}
 function agent(input,opts){opts=opts||{};
   var msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(function(m){return{role:m.role,content:m.content}});
@@ -542,11 +542,11 @@ function agent(input,opts){opts=opts||{};
     return sb.functions.invoke('orden-agent',{body:{messages:msgs,tools:tools.length?oaiTools(tools):undefined}}).then(function(r){
       if(opts.signal&&opts.signal.aborted)return fail('cancelled');
       if(r.error){var st=r.response&&r.response.status;
-        if(st===503)return fail('sampling_disabled','The agent has no DeepSeek key yet. Add DEEPSEEK_API_KEY in Supabase → Edge Functions → Secrets.');
+        if(st===503)return fail('sampling_disabled','The agent has no Claude key yet. Add ANTHROPIC_API_KEY in Supabase → Edge Functions → Secrets.');
         if(st===403)return fail('not_granted','The agent only works for the owner of this page.');
         if(st===404)return fail('sampling_disabled','The agent function is not deployed yet.');
-        if(st===402)return fail('sampling_disabled','DeepSeek says the account has no balance. Top it up at platform.deepseek.com.');
-        if(st===401)return fail('sampling_disabled','DeepSeek rejected the key. Check DEEPSEEK_API_KEY in Supabase.');
+        if(st===402)return fail('sampling_disabled','Your Claude API account has no credit. Add some at platform.claude.com → Billing.');
+        if(st===401)return fail('sampling_disabled','Claude rejected the key. Check ANTHROPIC_API_KEY in Supabase.');
         if(st===429)return fail('rate_limited');return fail('upstream_error',String(r.error.message||''))}
       var d=r.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){return fail('upstream_error')}}
       var m=d&&d.choices&&d.choices[0]&&d.choices[0].message;if(!m)return fail('upstream_error');
