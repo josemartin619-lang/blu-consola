@@ -91,6 +91,8 @@ details.qa{margin-top:8px;font-size:14px}details.qa summary{cursor:pointer;color
 .gate{max-width:520px;margin:18vh auto 0;padding:0 20px;text-align:center}.gate p{color:var(--fg2)}
 .box{border:1px solid var(--line2);border-radius:12px;padding:18px;margin:18px 0;background:var(--panel)}
 .who{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.addc{flex:none}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-weight:500;color:var(--fg2)}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--blu)}
 .sw{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.sw input{width:22px;height:22px;min-height:0;accent-color:var(--blu)}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.vis{grid-template-columns:72px minmax(0,1fr)}.vis img,.vis .ph{width:72px;height:72px}table{font-size:13px}.hidem{display:none}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
@@ -123,6 +125,7 @@ details.qa{margin-top:8px;font-size:14px}details.qa summary{cursor:pointer;color
       <select id="fLista"><option value="">Todas las listas</option></select>
       <select id="fSector"><option value="">Todos los sectores</option></select>
       <select id="fEstado"><option value="">Cualquier estado</option><option value="none">Sin visitar</option><option value="vendido">Vendió</option><option value="proceso">En proceso</option><option value="volver">Volver a llamar</option></select>
+      <button type="button" class="addc" id="addCli">+ Agregar cliente</button>
     </div>
     <div class="count" id="cnt">Cargando las listas…</div>
     <div class="list" id="list"></div>
@@ -185,7 +188,22 @@ details.qa{margin-top:8px;font-size:14px}details.qa summary{cursor:pointer;color
 </div>
 
 <dialog id="dDet"><div class="sh"><div class="shh"><div><h2 id="detN"></h2><div class="meta" id="detM"></div></div><button class="x" data-close aria-label="Cerrar">×</button></div>
-  <div id="detB"></div><button class="pri" id="detGo" style="width:100%;margin-top:18px">Registrar visita a esta empresa</button><div class="hist" id="detH"></div></div></dialog>
+  <div id="detB"></div><button type="button" id="detEdit" class="hidden" style="width:100%;margin-top:14px">Editar datos del cliente</button><button class="pri" id="detGo" style="width:100%;margin-top:18px">Registrar visita a esta empresa</button><div class="hist" id="detH"></div></div></dialog>
+
+<dialog id="dCli"><form class="sh" id="cFrm" novalidate><div class="shh"><div><h2 id="cTit">Agregar cliente</h2><div class="meta">Queda en la lista de empresas para todo el equipo. No hace falta visitarlo.</div></div><button type="button" class="x" data-close aria-label="Cerrar">×</button></div>
+  <label for="cNom">Nombre del negocio</label><input id="cNom" autocomplete="off" placeholder="Ej.: Clínica Dental Sonrisa">
+  <div id="cDup"></div>
+  <label for="cRub">Rubro</label><input id="cRub" placeholder="Ej.: dentista, cafetería, ferretería">
+  <label for="cTel">Teléfono</label><input id="cTel" inputmode="tel" placeholder="09…">
+  <label class="chk"><input type="checkbox" id="cWa">Tiene WhatsApp en ese número</label>
+  <label for="cRep">Contacto o representante</label><input id="cRep" placeholder="Nombre y cargo">
+  <label for="cArea">Área</label><select id="cArea"></select>
+  <label for="cDir">Dirección o referencia</label><input id="cDir" placeholder="Ej.: Av. del Bombero km 6.5, local 4">
+  <label for="cMaps">Ubicación de Google Maps (opcional)</label><input id="cMaps" inputmode="url" placeholder="Pegue el enlace de 'Compartir ubicación'">
+  <label for="cNot">Notas</label><textarea id="cNot" rows="3" placeholder="Cómo llegó: referido, llamada, redes. Qué necesita."></textarea>
+  <div class="err" id="cErr"></div>
+  <button class="pri" id="cSave" style="width:100%;margin-top:18px">Guardar cliente</button>
+</form></dialog>
 
 <dialog id="dForm"><form class="sh" id="frm" novalidate><div class="shh"><h2>Registrar visita</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></div>
   <div id="fEmp">
@@ -298,7 +316,7 @@ function newId(){return Date.now().toString(36)+Math.random().toString(36).slice
   $('gate').remove();$('appRoot').classList.remove('hidden');
   $('who').textContent=(ME.nombre||email);
   if(isSocio)$('tabEquipo').classList.remove('hidden');
-  route();fill($('fArea'),AREAS.map(a=>[a,a]));
+  route();fill($('fArea'),AREAS.map(a=>[a,a]));fill($('cArea'),AREAS.map(a=>[a,a]));
   loadData();subscribe();
 })().catch(e=>{console.warn(e);gate('No hay conexión con el servidor. Recargue la página.')});
 
@@ -339,7 +357,9 @@ $('dataFile').addEventListener('change',async()=>{
 function toastNote(t){$('dataInfo').textContent=t+' · '+$('dataInfo').textContent}
 
 /* ---------- live data: visits and field businesses ---------- */
-function mapNueva(id,x){return{id:'N-'+id,lista:0,campo:true,nombre:String(x.nombre||'Negocio'),sector:String(x.rubro||'Sin rubro'),rep:'',tel:String(x.tel||''),wa:false,comp:false,zona:String(x.area||'Otra'),off:'',dir:String(x.dir||''),lat:null,lng:null,fuente:'',web:'',k:norm(x.nombre),d:digits(x.tel)}}
+function mapNueva(id,x){const g=mapsGeo(x.maps);return{id:'N-'+id,lista:0,campo:true,manual:!!x.manual,nombre:String(x.nombre||'Negocio'),sector:String(x.rubro||'Sin rubro'),rep:String(x.rep||''),tel:String(x.tel||''),wa:!!x.wa,comp:false,zona:String(x.area||'Otra'),off:'',dir:String(x.dir||''),maps:/^https:\/\//.test(x.maps||'')?String(x.maps):'',notas:String(x.notas||''),por:x.por||'',lat:g?g[0]:null,lng:g?g[1]:null,fuente:'',web:'',k:norm(x.nombre),d:digits(x.tel)}}
+/* coordinates only when the link carries them (full Maps links); short links just open as a link */
+function mapsGeo(u){const m=String(u||'').match(/(?:@|[?&](?:q|query|ll)=)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);return m?[+m[1],+m[2]]:null}
 async function refresh(){
   if(writing)return;
   try{
@@ -371,14 +391,14 @@ function allRows(){return ROWS.concat(NUEVAS)}
 function areaOf(r){const l=LAST.get(r.id);if(l&&l.area)return l.area;const u=UBIC.get(r.id);if(u&&u.area)return u.area;return r.campo?r.zona:null}
 function dirOf(r){const u=UBIC.get(r.id);return r.dir||(u&&u.dir)||''}
 function geoOf(r){const u=UBIC.get(r.id);return r.lat!=null?[r.lat,r.lng]:(u&&u.lat!=null?[u.lat,u.lng]:null)}
-function listaTxt(r){return r.campo?(r.fuente?'Fuente: '+r.fuente:'Agregada en campo'):'Lista '+String(r.lista).padStart(2,'0')}
-function mapsHtml(r){const g=geoOf(r);return g?`<a href="https://www.google.com/maps/search/?api=1&query=${+g[0]},${+g[1]}" target="_blank" rel="noopener">Cómo llegar</a>`:''}
+function listaTxt(r){return r.campo?(r.fuente?'Fuente: '+r.fuente:r.manual?'Agregada a mano':'Agregada en campo'):'Lista '+String(r.lista).padStart(2,'0')}
+function mapsHtml(r){const g=geoOf(r);return g?`<a href="https://www.google.com/maps/search/?api=1&query=${+g[0]},${+g[1]}" target="_blank" rel="noopener">Cómo llegar</a>`:(r.maps?`<a href="${esc(r.maps)}" target="_blank" rel="noopener">Cómo llegar</a>`:'')}
 function nameOf(id){return names[id]||'Vendedor'}
 function compOf(cid){return BYID.get(cid)||{nombre:'Empresa',sector:'',zona:''}}
 function stamp(id){const l=LAST.get(id);return l?`<span class="stamp s-${esc(l.estado)}">${esc(ST[l.estado]||l.estado)}</span>`:'<span class="stamp s-none">Sin visitar</span>'}
 function telHtml(r){if(!r.tel)return'<span class="tel">Sin teléfono</span>';const d=r.tel.replace(/\D/g,'');const t=`<span class="tel">${esc(r.tel)}${r.comp?' *':''}</span>`;
   return r.wa&&d.startsWith('0')?t+` · <a class="wa" href="https://wa.me/593${d.slice(1)}" target="_blank" rel="noopener">WhatsApp</a>`:t}
-function locHtml(r){return dirOf(r)||geoOf(r)?`<div class="meta">${esc(dirOf(r))}${dirOf(r)&&geoOf(r)?' · ':''}${mapsHtml(r)}</div>`:''}
+function locHtml(r){return dirOf(r)||geoOf(r)||r.maps?`<div class="meta">${esc(dirOf(r))}${dirOf(r)&&geoOf(r)?' · ':''}${mapsHtml(r)}</div>`:''}
 
 /* ---------- views ---------- */
 function rebuild(){
@@ -404,7 +424,7 @@ function filtered(){
 }
 function render(){
   const f=filtered();
-  if(D||NUEVAS.length)$('cnt').textContent=f.length.toLocaleString('es-EC')+' empresas'+(f.length>shown?' · mostrando '+shown:'');
+  if(D||NUEVAS.length)$('cnt').textContent=f.length.toLocaleString('es-EC')+(f.length===1?' empresa':' empresas')+(f.length>shown?' · mostrando '+shown:'');
   $('list').innerHTML=f.slice(0,shown).map(r=>`<div class="row" data-id="${esc(r.id)}"><div><div class="nm">${esc(r.nombre)}</div>
    <div class="meta">${esc(r.sector)} · ${esc(areaOf(r)||r.zona)} · ${esc(listaTxt(r))}</div><div class="meta">${telHtml(r)}</div>${locHtml(r)}</div>${stamp(r.id)}
    ${r.off?`<div class="off">Ofrecer: ${esc(r.off)}</div>`:''}</div>`).join('')||($('fZona').value&&AREAS.includes($('fZona').value)?`<p class="note">Todavía no hay empresas registradas en ${esc($('fZona').value)}. Cada visita que se marque con esta área la agrega aquí.</p>`:(D?'<p class="note">Ninguna empresa con esos filtros.</p>':''));
@@ -508,12 +528,44 @@ document.addEventListener('click',e=>{
 /* ---------- detail ---------- */
 function openDet(id){const r=BYID.get(id);if(!r)return;cur=r;if($('dDet').open)$('dDet').close();
   $('detN').textContent=r.nombre;$('detM').textContent=r.sector+' · '+(areaOf(r)||r.zona)+' · '+listaTxt(r);
-  $('detB').innerHTML=`<div>${telHtml(r)}</div>${locHtml(r)}${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}`;
+  $('detB').innerHTML=`<div>${telHtml(r)}</div>${locHtml(r)}${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}${r.notas?`<p>${esc(r.notas)}</p>`:''}${r.manual&&r.por?`<div class="meta">Agregado por ${esc(nameOf(r.por))}</div>`:''}`;
+  $('detEdit').classList.toggle('hidden',!r.id.startsWith('N-'));
   const h=VIS.filter(v=>v.cid===id);
   $('detH').innerHTML=h.length?h.map(visHtml).join(''):'<p class="note">Sin visitas todavía.</p>';
   $('dDet').showModal()}
 $('detGo').onclick=()=>{$('dDet').close();openForm(cur)};
 $('fab').onclick=()=>openForm(null);
+
+/* ---------- add a client by hand (no visit needed) ---------- */
+let cEdit=null;
+function openCli(r){$('cFrm').reset();cEdit=r||null;$('cErr').textContent='';$('cDup').innerHTML='';
+  $('cTit').textContent=r?'Editar cliente':'Agregar cliente';$('cSave').textContent=r?'Guardar cambios':'Guardar cliente';
+  if(r){$('cNom').value=r.nombre;$('cRub').value=r.sector==='Sin rubro'?'':r.sector;$('cTel').value=r.tel;$('cWa').checked=r.wa;$('cRep').value=r.rep;$('cDir').value=r.dir;$('cMaps').value=r.maps||'';$('cNot').value=r.notas||''}
+  else{const q=$('q').value.trim();if(q&&!/^\d[\d\s-]*$/.test(q))$('cNom').value=q;else if(q)$('cTel').value=q}
+  const a=r?r.zona:$('fZona').value;$('cArea').value=AREAS.includes(a)?a:'Los Ceibos';
+  $('dCli').showModal();if(!r)dupCheck()}
+function dupCheck(){const k=norm($('cNom').value),d=digits($('cTel').value);
+  const m=allRows().filter(r=>(!cEdit||r.id!==cEdit.id)&&((k.length>=4&&r.k===k)||(d.length===7&&r.d===d))).slice(0,3);
+  $('cDup').innerHTML=m.map(r=>`<div class="match"><span>Ya está: <b>${esc(r.nombre)}</b><br><span class="meta">${esc(r.sector)} · ${esc(areaOf(r)||r.zona)} · ${esc(r.tel||'sin teléfono')}</span></span><button type="button" data-ver="${esc(r.id)}">Ver</button></div>`).join('')}
+['cNom','cTel'].forEach(i=>$(i).addEventListener('input',dupCheck));
+$('cDup').addEventListener('click',e=>{const b=e.target.closest('[data-ver]');if(b){$('dCli').close();openDet(b.dataset.ver)}});
+$('addCli').onclick=()=>openCli(null);
+$('detEdit').onclick=()=>{const r=cur;$('dDet').close();openCli(r)};
+$('cFrm').addEventListener('submit',async e=>{e.preventDefault();const err=$('cErr');err.textContent='';
+  const nombre=$('cNom').value.trim(),tel=$('cTel').value.trim(),maps=$('cMaps').value.trim();
+  if(nombre.length<2)return err.textContent='Escriba el nombre del negocio.';
+  if(tel&&digits(tel).length<7)return err.textContent='Ese teléfono está incompleto.';
+  if(maps&&!/^https:\/\//.test(maps))return err.textContent='El enlace de Maps debe empezar con https://';
+  const btn=$('cSave');btn.disabled=true;btn.textContent='Guardando…';
+  try{
+    const id=cEdit?cEdit.id.slice(2):newId(),prev=cEdit?((cache.nuevas||{})[id]||{}):{};
+    const data={...prev,nombre,rubro:$('cRub').value.trim(),tel,wa:$('cWa').checked,rep:$('cRep').value.trim(),area:$('cArea').value,dir:$('cDir').value.trim(),maps,notas:$('cNot').value.trim(),
+      manual:cEdit?(prev.manual??false):true,por:prev.por||meId,en:prev.en||Date.now()};
+    if(cEdit){data.editPor=meId;data.editEn=Date.now()}
+    await setDoc('nuevas',id,data);
+    $('dCli').close();await refresh();openDet('N-'+id);
+  }catch(x){err.textContent='No se pudo guardar ('+((x&&(x.message||x.code))||'error')+'). Intente de nuevo.'}
+  finally{btn.disabled=false;btn.textContent=cEdit?'Guardar cambios':'Guardar cliente'}});
 
 /* ---------- visit form ---------- */
 function openForm(r){$('frm').reset();sel=null;estado='';fotoBlob=null;gps=null;$('fPrev').style.display='none';$('fGps').textContent='';$('fErr').textContent='';$('fRes').innerHTML='';$('nDup').innerHTML='';
