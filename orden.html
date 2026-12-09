@@ -424,6 +424,7 @@ display:flex;align-items:center;gap:16px;padding:0 16px;font:11px var(--mono);co
     <summary><span class="eyebrow">How the plan works</span></summary>
     <div class="rules">
       <div><b>Order</b><p>Upper A, Lower A, Upper B, Lower B, then repeat. Train 3 or 4 days a week. The rotation carries on, so a 3-day week picks up where the last one stopped. After two training days in a row, take a rest day.</p></div>
+      <div><b>Core</b><p>Abs come last in a session, never before squats, deadlifts or bench press: a tired core makes those lifts less stable. Both leg days end with ab work, and Upper A ends with a cable crunch and a suitcase carry, so 3 of the 4 sessions train your core.</p></div>
       <div><b>Warm-up</b><p>5 minutes of easy cardio. Before the first lift, do 2 or 3 lighter sets: empty bar × 10, half your working weight × 5, three quarters × 3. Don't log them.</p></div>
       <div><b>Effort</b><p>Weeks 1–2: stop every set with about 3 reps left. You're finding your weights and learning the movements. From week 3: every set ends 1–2 reps short of failure, and the last set of each exercise 1 short. Bench press with nobody spotting you: always stop 2 short.</p></div>
       <div><b>Progression</b><p>Keep the same weight until you reach the top of the rep range on every set, then add weight. The page tells you how much. If you fall under the range twice in a row, drop one step and build back up. Weights move in 5 kg steps to match the gym's dumbbells. On small exercises like lateral raises and curls that's a big jump, so their rep ranges are wide: your reps drop when you move up, then you build them back.</p></div>
@@ -1177,14 +1178,16 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
      inc / incLb = jump when every set hits the top of the range. start = first-session guess in kg. */
   /* Equipment: bench press with bar, dumbbells, lat pulldown station with its cable. No rack, no deadlift platform. */
   const DAYS = [
-    {id:"UA", name:"Upper A", focus:"Heavy pressing and rowing. About 65 minutes.", ex:[
+    {id:"UA", name:"Upper A", focus:"Heavy pressing and rowing, then core. About 75 minutes.", ex:[
       {id:"bench", name:"Bench press", sets:4, lo:5, hi:8, rest:180, mode:"load", start:60, inc:5, incLb:5, cue:"Shoulder blades pinched, feet planted, bar to the lower chest. Use the safety pins or a spotter on heavy sets."},
       {id:"dbrow", name:"One-arm dumbbell row", sets:4, lo:8, hi:12, rest:90, mode:"load", perSide:true, start:25, inc:5, incLb:5, cue:"Knee and hand on the bench, pull the dumbbell to your hip, flat back."},
       {id:"dbohp", name:"Seated dumbbell press", sets:3, lo:8, hi:12, rest:120, mode:"load", each:true, start:15, inc:5, incLb:5, cue:"Back against the bench, press straight up, lower to ear height."},
       {id:"pulldown", name:"Lat pulldown, wide grip", sets:3, lo:8, hi:12, rest:90, mode:"load", machine:true, start:50, inc:5, incLb:5, cue:"Full stretch at the top, drive your elbows down to your ribs."},
       {id:"lat", name:"Lateral raise", sets:3, lo:10, hi:25, rest:60, mode:"load", each:true, start:5, inc:5, incLb:5, cue:"Lead with the elbows, stop at shoulder height. This is what makes shoulders wide."},
       {id:"dbcurl", name:"Dumbbell curl", sets:3, lo:8, hi:15, rest:75, mode:"load", each:true, start:10, inc:5, incLb:5, cue:"Elbows pinned to your sides, turn the palm up as you lift, lower in 2 seconds."},
-      {id:"pushdown", name:"Cable pushdown", sets:3, lo:10, hi:15, rest:60, mode:"load", machine:true, start:25, inc:5, incLb:5, cue:"On the pulldown station's top cable, elbows still. No attachment? Use the pulldown bar."}
+      {id:"pushdown", name:"Cable pushdown", sets:3, lo:10, hi:15, rest:60, mode:"load", machine:true, start:25, inc:5, incLb:5, cue:"On the pulldown station's top cable, elbows still. No attachment? Use the pulldown bar."},
+      {id:"cablecrunch", name:"Kneeling cable crunch", sets:3, lo:10, hi:15, rest:60, mode:"load", machine:true, start:25, inc:5, incLb:5, cue:"Kneel facing the pulldown station, rope or bar from the top cable held at your forehead. Keep your hips still and curl your ribs down toward your hips, pause, come back up slowly. Don't sit back onto your heels to move the weight."},
+      {id:"suitcase", name:"Suitcase carry", sets:3, lo:30, hi:40, ru:"m", rest:60, mode:"load", perSide:true, start:20, inc:5, incLb:5, cue:"One heavy dumbbell in one hand, nothing in the other. Walk 30–40 m standing perfectly straight, without leaning away from the weight. Swap hands and walk back. Log the meters per side. This trains the sides of your waist."}
     ]},
     {id:"LA", name:"Lower A", focus:"Squat pattern with dumbbells. About 60 minutes.", ex:[
       {id:"goblet", name:"Goblet squat", sets:4, lo:8, hi:12, rest:150, mode:"load", start:25, inc:5, incLb:5, cue:"One dumbbell held at your chest, sit down between your heels, elbows inside the knees. 3 seconds down."},
@@ -1400,7 +1403,14 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
       B:{anchor:"hip", at:[146,62], torso:180, nl:[0,0,90], nlTo:[150,150], nlBend:1, fl:[34,-24,90], na:[2,0], fa:[-2,0]}},
     crunch:{loads:[{t:"db", at:"nh", r:8}],
       A:{anchor:"hip", at:[112,188], torso:-92, nl:[145,15,90], fl:[140,18,90], naTo:[71,177], naBend:1, faTo:[73,176], faBend:1},
-      B:{anchor:"hip", at:[112,188], torso:-128, nl:[145,15,90], fl:[140,18,90], naTo:[87,153], naBend:1, faTo:[89,152], faBend:1}}
+      B:{anchor:"hip", at:[112,188], torso:-128, nl:[145,15,90], fl:[140,18,90], naTo:[87,153], naBend:1, faTo:[89,152], faBend:1}},
+    cablecrunch:{cap:"Side view · hips still, curl the ribs down", props:[{t:"line", pts:[[150,12],[214,12],[214,200]], w:6}, {t:"pulley", x:150, y:14}],
+      loads:[{t:"cable", from:"nh", to:[150,14]}, {t:"handle", at:"nh"}],
+      A:{anchor:"hip", at:[80,150], torso:160, nl:[0,-90,-90], fl:[-4,-92,-92], na:[110,-120], fa:[106,-124]},
+      B:{anchor:"hip", at:[80,150], torso:122, neck:-20, nl:[0,-90,-90], fl:[-4,-92,-92], na:[72,-158], fa:[68,-162]}},
+    suitcase:{cap:"Side view · stand tall, don't lean toward the weight", loads:[{t:"db", at:"nh"}],
+      A:{anchor:"hip", at:[120,110], torso:180, nl:[22,18,90], fl:[-18,-28,60], na:[4,2], fa:[-4,-2]},
+      B:{anchor:"hip", at:[120,110], torso:180, nl:[-18,-28,60], fl:[22,18,90], na:[-4,-2], fa:[4,2]}}
   };
   for (const id in FIGS){
     const f = FIGS[id]; f.props = f.props || []; f.loads = f.loads || [];
@@ -1712,7 +1722,7 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
       const unitLbl = ex.mode === "added" ? `+${u}` : (ex.each ? `${u} each` : u);
       const suggTxt = ex.mode === "reps" ? `${ex.lo}–${ex.hi} reps` : (ex.mode === "added" ? (sg.kg > 0 ? `+${fmtW(sg.kg)} ${u}` : "Bodyweight") : (sg.pin ? `One pin above ${fmtW(sg.kg)} ${u}` : `${fmtW(sg.kg)} ${u}${ex.each ? " each hand" : ""}`));
       html += `<section class="ex${complete ? ' complete' : ''}">
-        <span class="eyebrow">${n + 1} · ${ex.sets} × ${ex.lo}–${ex.hi}${ex.ru ? " " + ex.ru : ""}${ex.perSide ? (ex.id === "dbrow" ? " per arm" : " per leg") : ""} · rest ${fmtRest(ex.rest)}</span>
+        <span class="eyebrow">${n + 1} · ${ex.sets} × ${ex.lo}–${ex.hi}${ex.ru ? " " + ex.ru : ""}${ex.perSide ? (ex.id === "dbrow" ? " per arm" : ex.id === "suitcase" ? " per side" : " per leg") : ""} · rest ${fmtRest(ex.rest)}</span>
         <h3>${ex.name}</h3>
         ${FIGS[ex.id] ? `<figure class="fig"><svg viewBox="${FIGS[ex.id].vb || "0 0 240 210"}" data-fig="${ex.id}" role="img" aria-label="${esc(ex.name)}, moving from start to finish"><g class="fig-props"></g><g class="fig-body"></g></svg><figcaption>${FIGS[ex.id].cap || ((FIGS[ex.id].front ? "Front view" : "Side view") + " · up in 1 second, down in 2")}</figcaption></figure>` : ""}
         <p class="cue">${esc(ex.cue)}</p>
