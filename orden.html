@@ -1190,16 +1190,16 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
       {id:"goblet", name:"Goblet squat", sets:4, lo:8, hi:12, rest:150, mode:"load", start:25, inc:5, incLb:5, cue:"One dumbbell held at your chest, sit down between your heels, elbows inside the knees. 3 seconds down."},
       {id:"dbrdl", name:"Dumbbell Romanian deadlift", sets:3, lo:8, hi:12, rest:120, mode:"load", each:true, start:25, inc:5, incLb:5, cue:"Push your hips back, dumbbells slide down the thighs, stop when the hamstrings stop stretching. Flat back."},
       {id:"lunge", name:"Walking lunge", sets:3, lo:10, hi:12, rest:120, mode:"load", each:true, perSide:true, start:15, inc:5, incLb:5, cue:"Reps per leg. Long step, back knee nearly touches the floor."},
-      {id:"hipthrust", name:"Dumbbell glute bridge", sets:3, lo:10, hi:15, rest:90, mode:"load", start:30, inc:5, incLb:5, cue:"On your back on the floor, feet flat, one dumbbell on your hips. Drive through your heels, squeeze at the top for 1 second. Too easy with the heaviest dumbbell? Do it one leg at a time."},
-      {id:"calf", name:"Single-leg calf raise", sets:4, lo:10, hi:15, rest:60, mode:"load", perSide:true, start:15, inc:5, incLb:5, cue:"Reps per leg, on a step or plate, one dumbbell in the same hand. Full stretch, 1-second pause."},
+      {id:"sumo", name:"Dumbbell sumo squat", sets:3, lo:10, hi:12, rest:90, mode:"load", start:25, inc:5, incLb:5, cue:"Feet wide, toes turned out, one heavy dumbbell hanging between your legs with both hands. Sit straight down with your knees pushed out over your toes, then squeeze your glutes to stand."},
+      {id:"farmer", name:"Farmer carry", sets:3, lo:30, hi:40, ru:"m", rest:90, mode:"load", each:true, start:20, inc:5, incLb:5, cue:"A heavy dumbbell in each hand. Walk 30–40 m standing tall, shoulders down, short quick steps. Turn around halfway if there isn't room, and log the meters you walked."},
       {id:"legraise", name:"Lying leg raise", sets:3, lo:10, hi:15, rest:60, mode:"reps", cue:"Lower back pressed into the floor or bench, lower your legs slowly."}
     ]},
     {id:"UB", name:"Upper B", focus:"Back, chest and arms. About 70 minutes.", ex:[
-      {id:"incdb", name:"Incline dumbbell press", sets:4, lo:8, hi:12, rest:120, mode:"load", each:true, start:20, inc:5, incLb:5, cue:"Bench at about 30°. Flat bench only? Do a flat dumbbell press."},
+      {id:"dpush", name:"Feet-up push-up", sets:4, lo:8, hi:15, rest:90, mode:"added", start:0, inc:5, incLb:10, cue:"Feet on the bench, hands on the floor a bit wider than your shoulders, body in a straight line. Chest to the floor, then push back up. Works the upper chest like an incline press. Hit 15 on every set? Have someone put a plate on your upper back and log it as added weight."},
       {id:"cgpull", name:"Lat pulldown, close grip", sets:4, lo:8, hi:12, rest:120, mode:"load", machine:true, start:50, inc:5, incLb:5, cue:"Palms facing you or each other, pull to the upper chest, lean back slightly."},
-      {id:"crow", name:"Seated cable row", sets:3, lo:10, hi:12, rest:90, mode:"load", machine:true, start:45, inc:5, incLb:5, cue:"On the station's low cable. Chest up, pause with the shoulder blades together. No low cable? Do a chest-supported dumbbell row on the incline bench."},
+      {id:"crow", name:"Seated cable row", sets:3, lo:10, hi:12, rest:90, mode:"load", machine:true, start:45, inc:5, incLb:5, cue:"On the station's low cable. Chest up, pause with the shoulder blades together. No low cable? Do a one-arm dumbbell row instead."},
       {id:"cgbench", name:"Close-grip bench press", sets:3, lo:6, hi:10, rest:150, mode:"load", start:50, inc:5, incLb:5, cue:"Hands shoulder-width, elbows tucked. Builds triceps and chest."},
-      {id:"rdfly", name:"Rear-delt fly", sets:3, lo:10, hi:25, rest:60, mode:"load", each:true, start:5, inc:5, incLb:5, cue:"Bend over at the hips with a flat back, or lie chest-down on the incline bench. Arms out wide, thumbs down. Keeps your shoulders healthy under all the pressing."},
+      {id:"rdfly", name:"Rear-delt fly", sets:3, lo:10, hi:25, rest:60, mode:"load", each:true, start:5, inc:5, incLb:5, cue:"Bend over at the hips with a flat back, or sit on the end of the bench and lean forward over your knees. Arms out wide, thumbs down. Keeps your shoulders healthy under all the pressing."},
       {id:"lat", name:"Lateral raise", sets:3, lo:10, hi:25, rest:60, mode:"load", each:true, start:5, inc:5, incLb:5, cue:"Same as Upper A. Slow and controlled."},
       {id:"hammer", name:"Hammer curl", sets:3, lo:8, hi:15, rest:60, mode:"load", each:true, start:15, inc:5, incLb:5, cue:"Thumbs up, no swinging."},
       {id:"ohext", name:"Overhead dumbbell extension", sets:3, lo:10, hi:15, rest:60, mode:"load", start:20, inc:5, incLb:5, cue:"Seated, one dumbbell in both hands, lower it behind your head for a full stretch."}
@@ -1207,9 +1207,9 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
     {id:"LB", name:"Lower B", focus:"Single-leg work, plus traps. About 60 minutes.", ex:[
       {id:"bss", name:"Bulgarian split squat", sets:4, lo:8, hi:12, rest:120, mode:"load", each:true, perSide:true, start:15, inc:5, incLb:5, cue:"Reps per leg, weaker leg first. Rear foot on the bench, lower until the back knee nearly touches."},
       {id:"slrdl", name:"Single-leg Romanian deadlift", sets:3, lo:8, hi:12, rest:90, mode:"load", perSide:true, start:15, inc:5, incLb:5, cue:"Reps per leg. Dumbbell in the opposite hand, hinge until your torso is near level. Touch the bench for balance if needed."},
-      {id:"stepup", name:"Dumbbell step-up", sets:3, lo:10, hi:12, rest:90, mode:"load", each:true, perSide:true, start:15, inc:5, incLb:5, cue:"Reps per leg, onto the bench. Drive through the front heel, don't push off the back foot."},
+      {id:"rlunge", name:"Reverse lunge", sets:3, lo:10, hi:12, rest:90, mode:"load", each:true, perSide:true, start:15, inc:5, incLb:5, cue:"Reps per leg. Holding dumbbells, take a long step back and lower until the back knee nearly touches the floor, then push through the front heel to stand back up."},
       {id:"shrug", name:"Dumbbell shrug", sets:3, lo:10, hi:15, rest:60, mode:"load", each:true, start:30, inc:5, incLb:5, cue:"Straight up toward your ears, 1-second hold. Traps are half the Hercules look."},
-      {id:"calf", name:"Single-leg calf raise", sets:3, lo:12, hi:20, rest:60, mode:"load", perSide:true, start:15, inc:5, incLb:5, cue:"Same as Lower A, higher reps."},
+      {id:"farmer", name:"Farmer carry", sets:3, lo:30, hi:40, ru:"m", rest:90, mode:"load", each:true, start:20, inc:5, incLb:5, cue:"Same as Lower A. A heavy dumbbell in each hand. Walk 30–40 m standing tall, shoulders down, short quick steps. Turn around halfway if there isn't room, and log the meters you walked."},
       {id:"crunch", name:"Weighted crunch", sets:3, lo:10, hi:15, rest:60, mode:"load", start:10, inc:5, incLb:5, cue:"Dumbbell on your chest, curl your ribs toward your hips. Or use the station's top cable kneeling."}
     ]}
   ];
@@ -1367,6 +1367,15 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
     calf:{vb:"0 -24 240 234", props:[{t:"box", x:136, y:174, w:64, h:26}], loads:[{t:"db", at:"nh"}],
       A:{anchor:"toe", at:[142,172], torso:180, nl:[0,0,112], fl:[-8,-100,-100], na:[2,0], fa:[-4,0]},
       B:{anchor:"toe", at:[142,172], torso:180, nl:[0,0,40], fl:[-8,-100,-100], na:[2,0], fa:[-4,0]}},
+    sumo:{front:true, loads:[{t:"db"}],
+      A:{leg:[70,-20], arm:[-17,-17]},
+      B:{leg:[18,18], arm:[-17,-17]}},
+    farmer:{cap:"Side view · walk tall, short quick steps", loads:BOTH_DB,
+      A:{anchor:"hip", at:[120,110], torso:180, nl:[22,18,90], fl:[-18,-28,60], na:[4,2], fa:[-4,-2]},
+      B:{anchor:"hip", at:[120,110], torso:180, nl:[-18,-28,60], fl:[22,18,90], na:[-4,-2], fa:[4,2]}},
+    dpush:{props:[{t:"box", x:0, y:160, w:56, h:40}],
+      A:{anchor:"hip", at:[110.7,163], torso:79.1, nl:[-100.9,-100.9,20], fl:[-100.9,-100.9,20], naTo:[170,196], naBend:-1, faTo:[166,196], faBend:-1},
+      B:{anchor:"hip", at:[112.1,140.5], torso:93.5, nl:[-86.5,-86.5,20], fl:[-86.5,-86.5,20], na:[0,0], fa:[-2,-2]}},
     legraise:{
       A:{anchor:"hip", at:[112,190], torso:-90, nl:[86,88,175], fl:[86,88,175], na:[90,90], fa:[90,90]},
       B:{anchor:"hip", at:[112,190], torso:-90, nl:[176,178,175], fl:[176,178,175], na:[90,90], fa:[90,90]}},
@@ -1397,7 +1406,7 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
     const f = FIGS[id]; f.props = f.props || []; f.loads = f.loads || [];
     if (f.front){ f.A = resolveFront(f.A); f.B = resolveFront(f.B); } else { f.A = resolvePose(f.A); f.B = resolvePose(f.B); }
   }
-  FIGS.cgpull = FIGS.pulldown; FIGS.cgbench = FIGS.bench; FIGS.hammer = FIGS.dbcurl;
+  FIGS.cgpull = FIGS.pulldown; FIGS.cgbench = FIGS.bench; FIGS.hammer = FIGS.dbcurl; FIGS.rlunge = FIGS.lunge;
 
   const reduceMotion = (() => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } })();
   let figEls = [], figIO = null, rafOn = false, lastDraw = 0;
@@ -1498,9 +1507,9 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
     if (missed && h[1]){
       const prev = h[1].sets, pw = Math.max(...prev.map(x => x.w || 0));
       const pFirst = prev.find(x => Math.abs((x.w||0) - pw) < 0.01);
-      if (Math.abs(pw - w) < 0.01 && pFirst && pFirst.r < ex.lo) return {kg: Math.max(0, w - incKg), reason:`Under ${ex.lo} reps two sessions in a row. Drop ${incTxt} and build back up.`};
+      if (Math.abs(pw - w) < 0.01 && pFirst && pFirst.r < ex.lo) return {kg: Math.max(0, w - incKg), reason:`Under ${ex.lo} ${ex.ru || "reps"} two sessions in a row. Drop ${incTxt} and build back up.`};
     }
-    if (missed) return {kg: w, reason:`Under ${ex.lo} reps last time. Same weight, get back into the range.`};
+    if (missed) return {kg: w, reason:`Under ${ex.lo} ${ex.ru || "reps"} last time. Same weight, get back into the range.`};
     return {kg: w, reason:`Same weight. Beat last time's reps.`};
   }
   function lastLine(ex){
@@ -1510,7 +1519,7 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
     const sameW = sets.every(x => Math.abs((x.w||0) - (sets[0].w||0)) < 0.01);
     let body;
     if (ex.mode === "reps") body = sets.map(x => x.r).join(", ") + " reps";
-    else if (sameW) body = `${ex.mode === "added" ? "+" : ""}${fmtW(sets[0].w||0)} ${u} × ${sets.map(x => x.r).join(", ")}`;
+    else if (sameW) body = `${ex.mode === "added" ? "+" : ""}${fmtW(sets[0].w||0)} ${u} × ${sets.map(x => x.r).join(", ")}${ex.ru ? " " + ex.ru : ""}`;
     else body = sets.map(x => `${fmtW(x.w||0)}×${x.r}`).join(", ") + ` ${u}`;
     return `Last time (${fmtDate(h[0].s.date)}): ${body}`;
   }
@@ -1703,9 +1712,9 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
       const unitLbl = ex.mode === "added" ? `+${u}` : (ex.each ? `${u} each` : u);
       const suggTxt = ex.mode === "reps" ? `${ex.lo}–${ex.hi} reps` : (ex.mode === "added" ? (sg.kg > 0 ? `+${fmtW(sg.kg)} ${u}` : "Bodyweight") : (sg.pin ? `One pin above ${fmtW(sg.kg)} ${u}` : `${fmtW(sg.kg)} ${u}${ex.each ? " each hand" : ""}`));
       html += `<section class="ex${complete ? ' complete' : ''}">
-        <span class="eyebrow">${n + 1} · ${ex.sets} × ${ex.lo}–${ex.hi}${ex.perSide ? (ex.id === "dbrow" ? " per arm" : " per leg") : ""} · rest ${fmtRest(ex.rest)}</span>
+        <span class="eyebrow">${n + 1} · ${ex.sets} × ${ex.lo}–${ex.hi}${ex.ru ? " " + ex.ru : ""}${ex.perSide ? (ex.id === "dbrow" ? " per arm" : " per leg") : ""} · rest ${fmtRest(ex.rest)}</span>
         <h3>${ex.name}</h3>
-        ${FIGS[ex.id] ? `<figure class="fig"><svg viewBox="${FIGS[ex.id].vb || "0 0 240 210"}" data-fig="${ex.id}" role="img" aria-label="${esc(ex.name)}, moving from start to finish"><g class="fig-props"></g><g class="fig-body"></g></svg><figcaption>${FIGS[ex.id].front ? "Front view" : "Side view"} · up in 1 second, down in 2</figcaption></figure>` : ""}
+        ${FIGS[ex.id] ? `<figure class="fig"><svg viewBox="${FIGS[ex.id].vb || "0 0 240 210"}" data-fig="${ex.id}" role="img" aria-label="${esc(ex.name)}, moving from start to finish"><g class="fig-props"></g><g class="fig-body"></g></svg><figcaption>${FIGS[ex.id].cap || ((FIGS[ex.id].front ? "Front view" : "Side view") + " · up in 1 second, down in 2")}</figcaption></figure>` : ""}
         <p class="cue">${esc(ex.cue)}</p>
         <div class="sugg"><b>Today: ${suggTxt}</b><span>${esc(sg.reason)}</span></div>
         <p class="lastline">${esc(lastLine(ex))}</p>
@@ -1729,7 +1738,7 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
           <span class="sn">${i + 1}</span>
           ${wField}
           <span class="x">×</span>
-          <label class="field" for="r-${view}-${ex.id}-${i}"><input id="r-${view}-${ex.id}-${i}" data-r="${ex.id}:${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="${ex.lo}–${ex.hi}" value="${esc(rVal)}" ${done || locked ? "disabled" : ""} aria-label="${ex.name} set ${i + 1} reps"><span>reps</span></label>
+          <label class="field" for="r-${view}-${ex.id}-${i}"><input id="r-${view}-${ex.id}-${i}" data-r="${ex.id}:${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="${ex.lo}–${ex.hi}" value="${esc(rVal)}" ${done || locked ? "disabled" : ""} aria-label="${ex.name} set ${i + 1} ${ex.ru || "reps"}"><span>${ex.ru || "reps"}</span></label>
           <button type="button" class="chk" data-chk="${ex.id}:${i}" ${locked ? "disabled" : ""} aria-label="${done ? "Undo" : "Log"} ${ex.name} set ${i + 1}">${done ? "✓" : "○"}</button>
         </div>`;
       }
