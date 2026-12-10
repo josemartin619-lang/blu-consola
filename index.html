@@ -1,6 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>Consola Operativa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#040508">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1009,7 +1013,7 @@ var RF = window.RF = { gain:1, target:0 };
 })();
 </script>
 <script src="supabase.js"></script>
-<script src="runtime.js?v=5df6863ee1-r1"></script>
+<script src="runtime.js?v=13b749f913-r1"></script>
 <script>
 /* Private page link: shown only to the signed-in account that has its own rows in private_records. */
 (function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.from("private_records").select("id").limit(1).then(function(r){if(!r.error&&r.data&&r.data.length){var a=document.getElementById("ordenLink");if(a)a.style.display="";var f=document.getElementById("ordenFab");if(f)f.className="on";}});}).catch(function(){});})();
