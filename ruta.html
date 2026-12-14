@@ -342,8 +342,8 @@ function showNoData(){
 function useData(j){
   D=j;$('noData').classList.add('hidden');
   const Q=j.q||{};REV=j.revisado||'';
-  ROWS=j.rows.map(r=>({id:r[0],lista:r[1],nombre:r[2],sector:r[3],rep:r[4],tel:r[5],wa:!!r[6],comp:!!r[7],zona:r[8],off:j.offers[r[9]]||'',q:Q[r[0]]||null,k:norm(r[2]),d:digits(r[5])}));
-  (j.ceibos||[]).forEach(c=>ROWS.push({id:c.id,lista:0,campo:true,nombre:c.nombre,sector:c.rubro||'Comercio',rep:'',tel:c.tel||'',wa:false,comp:false,zona:c.area||'Los Ceibos',off:'',dir:c.dir||'',lat:c.lat??null,lng:c.lng??null,fuente:c.fuente||'',web:c.web||'',q:Q[c.id]||null,k:norm(c.nombre),d:digits(c.tel)}));
+  ROWS=j.rows.map(r=>({id:r[0],lista:r[1],nombre:r[2],sector:r[3],rep:r[4],tel:r[5],wa:!!r[6],comp:!!r[7],zona:r[8],off:j.offers[r[9]]||'',ruc:String((j.rucs||{})[r[0]]||''),q:Q[r[0]]||null,k:norm(r[2]),d:digits(r[5])}));
+  (j.ceibos||[]).forEach(c=>ROWS.push({id:c.id,lista:0,campo:true,nombre:c.nombre,sector:c.rubro||'Comercio',rep:'',tel:c.tel||'',wa:false,comp:false,zona:c.area||'Los Ceibos',off:'',dir:c.dir||'',lat:c.lat??null,lng:c.lng??null,fuente:c.fuente||'',web:c.web||'',ruc:String(c.ruc||''),rs:String(c.rs||''),q:Q[c.id]||null,k:norm(c.nombre),d:digits(c.tel)}));
   UBIC=new Map(Object.entries(j.ubic||{}));
   BYID=new Map();ROWS.forEach(r=>BYID.set(r.id,r));NUEVAS.forEach(r=>BYID.set(r.id,r));
   $('fLista').innerHTML='<option value="">Todas las listas</option>';
@@ -351,7 +351,7 @@ function useData(j){
   $('cLista').innerHTML='';fill($('cLista'),[['0','Negocios ubicados en campo (sin lista)']].concat(Object.entries(j.listas||{}).map(([k,v])=>[k,'Lista '+k.padStart(2,'0')+' · '+v])));for(const k in OFF)delete OFF[k];
   $('fSector').innerHTML='<option value="">Todos los sectores</option>';
   fill($('fSector'),[...new Set(ROWS.map(r=>r.sector))].sort().map(s=>[s,s]));
-  $('dataInfo').textContent=ROWS.length.toLocaleString('es-EC')+' empresas cargadas ('+(j.ceibos||[]).length+' ubicadas en Los Ceibos).'+(REV?' Datos revisados en Google Maps el '+fd.format(new Date(REV+'T12:00:00'))+'.':'');
+  $('dataInfo').textContent=ROWS.length.toLocaleString('es-EC')+' empresas cargadas ('+(j.ceibos||[]).length+' encontradas en campo y en Google Maps).'+(REV?' Datos revisados en Google Maps el '+fd.format(new Date(REV+'T12:00:00'))+'.':'');
   applyCor();
   rebuild();
 }
@@ -560,7 +560,7 @@ document.addEventListener('click',e=>{
 /* ---------- detail ---------- */
 function openDet(id){const r=BYID.get(id);if(!r)return;cur=r;if($('dDet').open)$('dDet').close();
   $('detN').textContent=r.nombre;$('detM').textContent=r.sector+' · '+(areaOf(r)||r.zona)+' · '+listaTxt(r);
-  $('detB').innerHTML=`<div>${telHtml(r)}</div>${qHtml(r,true)}${locHtml(r)}<div class="meta"><a href="${esc(gmapsSearch(r))}" target="_blank" rel="noopener">Buscar en Google Maps</a></div>${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.ruc?`<div class="meta">${r.ruc.length===13?'RUC':'Cédula'}: ${esc(r.ruc)}</div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}${r.notas?`<p>${esc(r.notas)}</p>`:''}${r.manual&&r.por?`<div class="meta">Agregado por ${esc(nameOf(r.por))}</div>`:''}`+repHtml();
+  $('detB').innerHTML=`<div>${telHtml(r)}</div>${qHtml(r,true)}${locHtml(r)}<div class="meta"><a href="${esc(gmapsSearch(r))}" target="_blank" rel="noopener">Buscar en Google Maps</a></div>${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.ruc?`<div class="meta">${r.ruc.length===13?'RUC':'Cédula'}: ${esc(r.ruc)}${r.rs?' · '+esc(r.rs):''}</div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}${r.notas?`<p>${esc(r.notas)}</p>`:''}${r.manual&&r.por?`<div class="meta">Agregado por ${esc(nameOf(r.por))}</div>`:''}`+repHtml();
   $('detEdit').classList.toggle('hidden',!r.id.startsWith('N-'));
   const h=VIS.filter(v=>v.cid===id);
   $('detH').innerHTML=h.length?h.map(visHtml).join(''):'<p class="note">Sin visitas todavía.</p>';
