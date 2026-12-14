@@ -47,6 +47,8 @@ button:disabled{opacity:.5;cursor:default}
 .tel{white-space:nowrap}.wa{color:var(--ok);font-weight:600;text-decoration:none}
 .stamp{align-self:start;font-size:12px;font-weight:600;padding:3px 8px;border:1.5px solid currentColor;border-radius:3px;white-space:nowrap}
 .s-vendido{color:var(--ok)}.s-proceso{color:var(--mid)}.s-volver{color:var(--bad)}.s-none{color:var(--mut);border-style:dashed}
+.ql{font-size:13px;margin-top:3px;color:var(--mut)}.ql b{font-weight:600}.ql.ok b{color:var(--ok)}.ql.mid b{color:var(--mid)}.ql.bad b{color:var(--bad)}
+.rep{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.rep .two{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rep .two>*{flex:1 1 140px}
 .more{margin:16px 0 40px;width:100%}
 .fab{position:fixed;right:max(4vw,16px);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:12px 22px}
 .vis{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -125,6 +127,7 @@ details.qa{margin-top:8px;font-size:14px}details.qa summary{cursor:pointer;color
       <select id="fLista"><option value="">Todas las listas</option></select>
       <select id="fSector"><option value="">Todos los sectores</option></select>
       <select id="fEstado"><option value="">Cualquier estado</option><option value="none">Sin visitar</option><option value="vendido">Vendió</option><option value="proceso">En proceso</option><option value="volver">Volver a llamar</option></select>
+      <select id="fCal" aria-label="Calidad del dato"><option value="">Sin cerrados</option><option value="ok">Teléfono verificado</option><option value="sintel">Sin teléfono</option><option value="revisar">Por confirmar en campo</option><option value="cerrados">Cerrados o mudados</option><option value="todos">Todos, incluso cerrados</option></select>
       <button type="button" class="addc" id="addCli">+ Agregar cliente</button>
     </div>
     <div class="count" id="cnt">Cargando las listas…</div>
@@ -289,7 +292,7 @@ function listaFor(r){if(r&&r.lista)return r.lista;const t=norm((r&&r.sector)||''
   return 7}
 const fdt=new Intl.DateTimeFormat('es-EC',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fd=new Intl.DateTimeFormat('es-EC',{day:'numeric',month:'short'});
-let D=null,ROWS=[],BYID=new Map(),UBIC=new Map(),VIS=[],NUEVAS=[],LAST=new Map(),TEAM=[],ME=null,meId=null,isSocio=false,ACC={emails:[]},
+let REV='',COR={},D=null,ROWS=[],BYID=new Map(),UBIC=new Map(),VIS=[],NUEVAS=[],LAST=new Map(),TEAM=[],ME=null,meId=null,isSocio=false,ACC={emails:[]},
   names={},shown=60,cur=null,estado='',fotoBlob=null,gps=null,sel=null,URLS=new Map(),cache={},writing=0;
 
 function gate(t){$('gateMsg').textContent=t}
@@ -336,8 +339,9 @@ function showNoData(){
 }
 function useData(j){
   D=j;$('noData').classList.add('hidden');
-  ROWS=j.rows.map(r=>({id:r[0],lista:r[1],nombre:r[2],sector:r[3],rep:r[4],tel:r[5],wa:!!r[6],comp:!!r[7],zona:r[8],off:j.offers[r[9]]||'',k:norm(r[2]),d:digits(r[5])}));
-  (j.ceibos||[]).forEach(c=>ROWS.push({id:c.id,lista:0,campo:true,nombre:c.nombre,sector:c.rubro||'Comercio',rep:'',tel:c.tel||'',wa:false,comp:false,zona:c.area||'Los Ceibos',off:'',dir:c.dir||'',lat:c.lat??null,lng:c.lng??null,fuente:c.fuente||'',web:c.web||'',k:norm(c.nombre),d:digits(c.tel)}));
+  const Q=j.q||{};REV=j.revisado||'';
+  ROWS=j.rows.map(r=>({id:r[0],lista:r[1],nombre:r[2],sector:r[3],rep:r[4],tel:r[5],wa:!!r[6],comp:!!r[7],zona:r[8],off:j.offers[r[9]]||'',q:Q[r[0]]||null,k:norm(r[2]),d:digits(r[5])}));
+  (j.ceibos||[]).forEach(c=>ROWS.push({id:c.id,lista:0,campo:true,nombre:c.nombre,sector:c.rubro||'Comercio',rep:'',tel:c.tel||'',wa:false,comp:false,zona:c.area||'Los Ceibos',off:'',dir:c.dir||'',lat:c.lat??null,lng:c.lng??null,fuente:c.fuente||'',web:c.web||'',q:Q[c.id]||null,k:norm(c.nombre),d:digits(c.tel)}));
   UBIC=new Map(Object.entries(j.ubic||{}));
   BYID=new Map();ROWS.forEach(r=>BYID.set(r.id,r));NUEVAS.forEach(r=>BYID.set(r.id,r));
   $('fLista').innerHTML='<option value="">Todas las listas</option>';
@@ -345,7 +349,8 @@ function useData(j){
   $('cLista').innerHTML='';fill($('cLista'),[['0','Negocios ubicados en campo (sin lista)']].concat(Object.entries(j.listas||{}).map(([k,v])=>[k,'Lista '+k.padStart(2,'0')+' · '+v])));for(const k in OFF)delete OFF[k];
   $('fSector').innerHTML='<option value="">Todos los sectores</option>';
   fill($('fSector'),[...new Set(ROWS.map(r=>r.sector))].sort().map(s=>[s,s]));
-  $('dataInfo').textContent=ROWS.length.toLocaleString('es-EC')+' empresas cargadas ('+(j.ceibos||[]).length+' ubicadas en Los Ceibos).';
+  $('dataInfo').textContent=ROWS.length.toLocaleString('es-EC')+' empresas cargadas ('+(j.ceibos||[]).length+' ubicadas en Los Ceibos).'+(REV?' Datos revisados en Google Maps el '+fd.format(new Date(REV+'T12:00:00'))+'.':'');
+  applyCor();
   rebuild();
 }
 $('dataFile').addEventListener('change',async()=>{
@@ -368,9 +373,9 @@ function mapsGeo(u){const m=String(u||'').match(/(?:@|[?&](?:q|query|ll)=)(-?\d{
 async function refresh(){
   if(writing)return;
   try{
-    const [v,n]=await Promise.all([loadCol('visitas'),loadCol('nuevas')]);
+    const [v,n,co]=await Promise.all([loadCol('visitas'),loadCol('nuevas'),loadCol('correcciones').catch(()=>({}))]);COR=co||{};
     VIS=Object.entries(v).map(([id,d])=>({id,...d})).filter(x=>typeof x.en==='number'&&ST[x.estado]).sort((a,b)=>b.en-a.en);
-    NUEVAS=Object.entries(n).map(([id,x])=>mapNueva(id,x));NUEVAS.forEach(r=>BYID.set(r.id,r));
+    NUEVAS=Object.entries(n).map(([id,x])=>mapNueva(id,x));NUEVAS.forEach(r=>BYID.set(r.id,r));applyCor();
     const ids=[...new Set(VIS.map(x=>x.por).filter(Boolean))];
     const vp=$('vPor'),k=vp.value;vp.innerHTML='<option value="">Todos los vendedores</option>';fill(vp,ids.map(i=>[i,nameOf(i)]));vp.value=k;
     const rp=$('rPor'),k2=rp.value;rp.innerHTML='<option value="">Todo el equipo</option>';fill(rp,ids.map(i=>[i,nameOf(i)]));rp.value=k2;
@@ -380,7 +385,7 @@ async function refresh(){
 }
 function subscribe(){
   refresh();
-  sb.channel('ruta-live').on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{const row=p.new&&p.new.col?p.new:p.old;if(row&&['visitas','nuevas'].includes(row.col))refresh()}).subscribe();
+  sb.channel('ruta-live').on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{const row=p.new&&p.new.col?p.new:p.old;if(row&&['visitas','nuevas','correcciones'].includes(row.col))refresh()}).subscribe();
   let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>15000)refresh()});
   setInterval(()=>{if(!document.hidden)refresh()},90000);
 }
@@ -396,13 +401,28 @@ function allRows(){return ROWS.concat(NUEVAS)}
 function areaOf(r){const l=LAST.get(r.id);if(l&&l.area)return l.area;const u=UBIC.get(r.id);if(u&&u.area)return u.area;return r.campo?r.zona:null}
 function dirOf(r){const u=UBIC.get(r.id);return r.dir||(u&&u.dir)||''}
 function geoOf(r){const u=UBIC.get(r.id);return r.lat!=null?[r.lat,r.lng]:(u&&u.lat!=null?[u.lat,u.lng]:null)}
-function listaTxt(r){return r.lista?'Lista '+String(r.lista).padStart(2,'0')+(r.manual?' · agregada a mano':''):r.campo?(r.fuente?'Fuente: '+r.fuente:r.manual?'Agregada a mano':'Agregada en campo'):'Lista 00'}
+function listaTxt(r){return r.lista?'Lista '+String(r.lista).padStart(2,'0')+(r.manual?' · agregada a mano':''):r.campo?(r.q&&r.q.v&&!r.q.por&&r.q.f==='Google Maps'?'Revisado en Google Maps':r.fuente?'Fuente: '+r.fuente:r.manual?'Agregada a mano':'Agregada en campo'):'Lista 00'}
 function mapsHtml(r){const g=geoOf(r);return g?`<a href="https://www.google.com/maps/search/?api=1&query=${+g[0]},${+g[1]}" target="_blank" rel="noopener">Cómo llegar</a>`:(r.maps?`<a href="${esc(r.maps)}" target="_blank" rel="noopener">Cómo llegar</a>`:'')}
 function nameOf(id){return names[id]||'Vendedor'}
 function compOf(cid){return BYID.get(cid)||{nombre:'Empresa',sector:'',zona:''}}
 function stamp(id){const l=LAST.get(id);return l?`<span class="stamp s-${esc(l.estado)}">${esc(ST[l.estado]||l.estado)}</span>`:'<span class="stamp s-none">Sin visitar</span>'}
-function telHtml(r){if(!r.tel)return'<span class="tel">Sin teléfono</span>';const d=r.tel.replace(/\D/g,'');const t=`<span class="tel">${esc(r.tel)}${r.comp?' *':''}</span>`;
+function telHtml(r){if(!r.tel)return'<span class="tel">Sin teléfono</span>';if(r.q&&r.q.e==='malo')return`<span class="tel" style="text-decoration:line-through">${esc(r.tel)}</span>`;const d=r.tel.replace(/\D/g,'');const t=`<span class="tel">${esc(r.tel)}${r.comp?' *':''}</span>`;
   return r.wa&&d.startsWith('0')?t+` · <a class="wa" href="https://wa.me/593${d.slice(1)}" target="_blank" rel="noopener">WhatsApp</a>`:t}
+/* data quality: what the 14 Dec 2026 Google Maps review found, plus corrections the team reports from the field */
+const QL={ok:['ok','Verificado'],cambio:['mid','Por confirmar'],sintel:['mid','En Google Maps sin teléfono'],sinmaps:['mid','No aparece en Google Maps'],falso:['bad','Teléfono falso en Supercías'],compartido:['mid','Número compartido'],cerrado:['bad','Cerrado'],movido:['bad','Se mudó'],malo:['bad','Número malo'],campo:['ok','Corregido en campo']};
+function isClosed(r){return !!(r.q&&(r.q.e==='cerrado'||r.q.e==='movido'))}
+function qHtml(r,full){const q=r.q;if(!q||!QL[q.e])return'';const [c,t]=QL[q.e];
+  const when=q.v?fd.format(new Date(String(q.v).length===10?q.v+'T12:00:00':+q.v)):'';
+  const src=q.por?'reportado por '+nameOf(q.por):(q.f&&/^https?:\/\//.test(q.f)?`<a href="${esc(q.f)}" target="_blank" rel="noopener">fuente</a>`:(q.f||''));
+  let x=q.e==='falso'?'el número de la lista era '+esc(q.o||'')+'.':q.e==='compartido'?'lo usan '+(q.c||'varias')+' empresas (contador o estudio): pregunte por el negocio.':'';
+  return `<div class="ql ${c}"><b>${t}</b>${x?' · '+x:''}${full&&q.n?' · '+esc(q.n):''}${full&&(when||src)?` <span>(${[src,when].filter(Boolean).join(', ')})</span>`:''}</div>`}
+function applyCor(){for(const r of allRows()){const c=COR[r.id];if(!r._o)r._o={tel:r.tel,q:r.q};if(!c){r.tel=r._o.tel;r.q=r._o.q;r.d=digits(r.tel);continue}
+  if(c.tipo==='tel'&&c.tel){r.tel=c.tel;r.q={e:'campo',n:c.nota||'',v:c.en,por:c.por}}
+  else if(c.tipo==='cerrado'||c.tipo==='movido'){r.tel=r._o.tel;r.q={e:c.tipo,n:c.nota||'',v:c.en,por:c.por}}
+  else if(c.tipo==='malo'){r.tel=r._o.tel;r.q={e:'malo',n:c.nota||'',v:c.en,por:c.por}}
+  else if(c.tipo==='ok'){r.tel=r._o.tel;r.q={e:'ok',n:c.nota||'Confirmado en campo',v:c.en,por:c.por}}
+  r.d=digits(r.tel)}}
+function gmapsSearch(r){const z=areaOf(r)||r.zona||'';return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.nombre+' '+(z&&z!=='Guayaquil'?z+' ':'')+'Guayaquil')}
 function locHtml(r){return dirOf(r)||geoOf(r)||r.maps?`<div class="meta">${esc(dirOf(r))}${dirOf(r)&&geoOf(r)?' · ':''}${mapsHtml(r)}</div>`:''}
 
 /* ---------- views ---------- */
@@ -424,6 +444,11 @@ function filtered(){
     if(li&&String(r.lista)!==li)return false;if(se&&r.sector!==se)return false;
     if(zo&&r.zona!==zo&&areaOf(r)!==zo)return false;
     if(es){const l=LAST.get(r.id);if(es==='none'?l:(!l||l.estado!==es))return false}
+    const ca=$('fCal').value,qe=r.q&&r.q.e;
+    if(ca==='cerrados'){if(!isClosed(r))return false}else if(ca!=='todos'&&isClosed(r))return false;
+    if(ca==='ok'&&!(r.tel&&(qe==='ok'||qe==='campo')))return false;
+    if(ca==='sintel'&&r.tel&&qe!=='malo')return false;
+    if(ca==='revisar'&&!['cambio','sinmaps','sintel','malo'].includes(qe))return false;
     if(q&&!(r.k.includes(q)||norm(r.rep).includes(q)||(qd.length>=4&&(r.tel.replace(/\D/g,'').includes(qd)||(r.ruc&&r.ruc.includes(qd))))))return false;
     return true}).sort((a,b)=>zo&&AREAS.includes(zo)?((!dirOf(a)-!dirOf(b))||dirOf(a).localeCompare(dirOf(b),'es')||a.nombre.localeCompare(b.nombre,'es')):0);
 }
@@ -431,7 +456,7 @@ function render(){
   const f=filtered();
   if(D||NUEVAS.length)$('cnt').textContent=f.length.toLocaleString('es-EC')+(f.length===1?' empresa':' empresas')+(f.length>shown?' · mostrando '+shown:'');
   $('list').innerHTML=f.slice(0,shown).map(r=>`<div class="row" data-id="${esc(r.id)}"><div><div class="nm">${esc(r.nombre)}</div>
-   <div class="meta">${esc(r.sector)} · ${esc(areaOf(r)||r.zona)} · ${esc(listaTxt(r))}</div><div class="meta">${telHtml(r)}</div>${locHtml(r)}</div>${stamp(r.id)}
+   <div class="meta">${esc(r.sector)} · ${esc(areaOf(r)||r.zona)} · ${esc(listaTxt(r))}</div><div class="meta">${telHtml(r)}</div>${qHtml(r,false)}${locHtml(r)}</div>${stamp(r.id)}
    ${r.off?`<div class="off">Ofrecer: ${esc(r.off)}</div>`:''}</div>`).join('')||($('fZona').value&&AREAS.includes($('fZona').value)?`<p class="note">Todavía no hay empresas registradas en ${esc($('fZona').value)}. Cada visita que se marque con esta área la agrega aquí.</p>`:(D?'<p class="note">Ninguna empresa con esos filtros.</p>':''));
   $('more').classList.toggle('hidden',f.length<=shown);
   renderFeed();renderSeg();renderResumen();renderAreas();if(isSocio)renderTeam();
@@ -520,7 +545,7 @@ function route(){let v=(location.hash||'#empresas').slice(1);if(!VIEWS.includes(
   VIEWS.forEach(s=>$('v-'+s).classList.toggle('hidden',s!==v));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 addEventListener('hashchange',route);
-['q','fZona','fLista','fSector','fEstado'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
+['q','fZona','fLista','fSector','fEstado','fCal'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
 ['vEstado','vPor','vCuando'].forEach(i=>$(i).addEventListener('input',renderFeed));
 ['rCuando','rPor'].forEach(i=>$(i).addEventListener('input',renderResumen));
 $('more').onclick=()=>{shown+=60;render()};
@@ -533,12 +558,21 @@ document.addEventListener('click',e=>{
 /* ---------- detail ---------- */
 function openDet(id){const r=BYID.get(id);if(!r)return;cur=r;if($('dDet').open)$('dDet').close();
   $('detN').textContent=r.nombre;$('detM').textContent=r.sector+' · '+(areaOf(r)||r.zona)+' · '+listaTxt(r);
-  $('detB').innerHTML=`<div>${telHtml(r)}</div>${locHtml(r)}${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.ruc?`<div class="meta">${r.ruc.length===13?'RUC':'Cédula'}: ${esc(r.ruc)}</div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}${r.notas?`<p>${esc(r.notas)}</p>`:''}${r.manual&&r.por?`<div class="meta">Agregado por ${esc(nameOf(r.por))}</div>`:''}`;
+  $('detB').innerHTML=`<div>${telHtml(r)}</div>${qHtml(r,true)}${locHtml(r)}<div class="meta"><a href="${esc(gmapsSearch(r))}" target="_blank" rel="noopener">Buscar en Google Maps</a></div>${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.ruc?`<div class="meta">${r.ruc.length===13?'RUC':'Cédula'}: ${esc(r.ruc)}</div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}${r.notas?`<p>${esc(r.notas)}</p>`:''}${r.manual&&r.por?`<div class="meta">Agregado por ${esc(nameOf(r.por))}</div>`:''}`+repHtml();
   $('detEdit').classList.toggle('hidden',!r.id.startsWith('N-'));
   const h=VIS.filter(v=>v.cid===id);
   $('detH').innerHTML=h.length?h.map(visHtml).join(''):'<p class="note">Sin visitas todavía.</p>';
   $('dDet').showModal()}
 $('detGo').onclick=()=>{$('dDet').close();openForm(cur)};
+/* report wrong data from the field: one correction per company, latest wins */
+function repHtml(){return `<details class="rep"><summary class="meta" style="cursor:pointer">¿El dato está mal? Repórtelo</summary>
+  <div class="two"><select id="rTipo"><option value="tel">Tengo el teléfono correcto</option><option value="malo">El número no es de este negocio</option><option value="ok">Confirmé que el dato está bien</option><option value="cerrado">El negocio cerró</option><option value="movido">El negocio se mudó</option></select><input id="rTel" inputmode="tel" placeholder="Teléfono correcto"></div>
+  <input id="rNota" placeholder="Nota (opcional)" style="margin-top:8px;width:100%"><button type="button" id="rSave" style="margin-top:8px;width:100%">Guardar corrección</button><div class="err" id="rErr"></div></details>`}
+document.addEventListener('change',e=>{if(e.target.id==='rTipo')$('rTel').classList.toggle('hidden',e.target.value!=='tel')});
+document.addEventListener('click',async e=>{if(e.target.id!=='rSave'||!cur)return;const tipo=$('rTipo').value,tel=$('rTel').value.trim(),err=$('rErr');
+  if(tipo==='tel'&&tel.replace(/\D/g,'').length<7){err.textContent='Escriba el teléfono completo.';return}
+  err.textContent='Guardando…';
+  try{await setDoc('correcciones',cur.id,{tipo,tel:tipo==='tel'?tel:'',nota:$('rNota').value.trim(),por:meId,en:Date.now()});COR[cur.id]=(cache.correcciones||{})[cur.id];applyCor();err.textContent='';rebuild();openDet(cur.id)}catch(x){err.textContent='No se pudo guardar. Revise la conexión.'}});
 $('fab').onclick=()=>openForm(null);
 
 /* ---------- add a client by hand (no visit needed) ---------- */
