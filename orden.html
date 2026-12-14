@@ -1787,10 +1787,15 @@ window.__T={xpFor,rankOf,totalXP,weekData,parseQuick,parseRecur,nextOcc,firstOcc
       const n = Object.values(s.sets || {}).reduce((a, arr) => a + (arr || []).filter(x => x && x.done).length, 0);
       const total = DAY[s.day] ? DAY[s.day].ex.reduce((a, e) => a + e.sets, 0) : n;
       const mins = s.finishedAt ? Math.round((s.finishedAt - s.startedAt) / 60000) : null;
-      const mainEx = DAY[s.day] && DAY[s.day].ex[0];
-      const ms = mainEx && s.sets[mainEx.id] ? s.sets[mainEx.id].filter(x => x && x.done) : [];
-      const top = ms.length ? bestSet(ms) : null;
-      return `<tr><td>${fmtDate(s.date)}</td><td>${DAY[s.day] ? DAY[s.day].name : s.day}</td><td>${top ? `${fmtW(top.w)} × ${top.r}` : "–"}</td><td>${n}/${total}</td><td>${mins != null && mins < 400 ? mins + " min" : "–"}</td></tr>`;
+      /* Top set comes from the first lift with real weight on it; bodyweight moves (push-ups, leg raises) only as a fallback, shown as BW. */
+      const doneOf = ex => (s.sets && s.sets[ex.id] ? s.sets[ex.id].filter(x => x && x.done) : []);
+      const exs = DAY[s.day] ? DAY[s.day].ex : [];
+      const mainEx = exs.find(e => e.mode === "load" && doneOf(e).length) || exs.find(e => doneOf(e).length);
+      const top = mainEx ? bestSet(doneOf(mainEx)) : null;
+      const topTxt = !top ? "–"
+        : mainEx.mode === "load" ? `${fmtW(top.w)} × ${top.r}`
+        : top.w > 0 ? `BW+${fmtW(top.w)} × ${top.r}` : `BW × ${top.r}`;
+      return `<tr><td>${fmtDate(s.date)}</td><td>${DAY[s.day] ? DAY[s.day].name : s.day}</td><td${mainEx ? ` title="${esc(mainEx.name)}"` : ""}>${topTxt}</td><td>${n}/${total}</td><td>${mins != null && mins < 400 ? mins + " min" : "–"}</td></tr>`;
     }).join("");
     $("#history").innerHTML = `<thead><tr><th>Day</th><th>Session</th><th>Top set (${unit()})</th><th>Sets</th><th>Time</th></tr></thead><tbody>${rows}</tbody>`;
   }
