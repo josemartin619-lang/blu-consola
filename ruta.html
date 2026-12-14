@@ -327,9 +327,11 @@ function newId(){return Date.now().toString(36)+Math.random().toString(36).slice
 
 /* ---------- the lists (private file, team only) ---------- */
 async function loadData(){
-  const r=await sb.storage.from('files').download(DATA_PATH);
-  if(r.error){D=null;showNoData();return}
-  try{useData(JSON.parse(await r.data.text()))}catch(e){D=null;showNoData()}
+  /* always the newest copy: a plain download can come from the browser cache for up to an hour */
+  let txt=null;
+  try{const u=await sb.storage.from('files').createSignedUrl(DATA_PATH,120);if(!u.error){const f=await fetch(u.data.signedUrl,{cache:'no-store'});if(f.ok)txt=await f.text()}}catch(e){}
+  if(txt==null){const r=await sb.storage.from('files').download(DATA_PATH);if(r.error){D=null;showNoData();return}txt=await r.data.text()}
+  try{useData(JSON.parse(txt))}catch(e){D=null;showNoData()}
 }
 function showNoData(){
   $('cnt').textContent='';
@@ -357,7 +359,7 @@ $('dataFile').addEventListener('change',async()=>{
   const f=$('dataFile').files[0],err=$('dataErr');err.textContent='';if(!f)return;
   let j;try{j=JSON.parse(await f.text());if(!Array.isArray(j.rows)||!Array.isArray(j.offers))throw 0}catch(e){err.textContent='Ese archivo no es el de las listas.';return}
   err.textContent='Subiendo…';
-  let r=await sb.storage.from('files').upload(DATA_PATH,f,{contentType:'application/json',upsert:true});
+  let r=await sb.storage.from('files').upload(DATA_PATH,f,{contentType:'application/json',upsert:true,cacheControl:'60'});
   if(r.error)r=await sb.storage.from('files').upload(DATA_PATH,f,{contentType:'application/json',upsert:false});
   if(r.error){err.textContent='No se pudo guardar: '+r.error.message;return}
   err.textContent='';useData(j);toastNote('Listas cargadas');
