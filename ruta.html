@@ -339,11 +339,26 @@ function showNoData(){
   b.innerHTML=isSocio?'<h3>Falta cargar las listas</h3><p class="note">Vaya a la pestaña <a href="#equipo">Equipo</a> y cargue el archivo ruta-empresas.json. Queda guardado en el almacenamiento privado de la Consola, visible solo para el equipo.</p>':'<h3>Las listas todavía no están cargadas</h3><p class="note">Pídale a un socio que las cargue. Mientras tanto puede registrar visitas a negocios nuevos.</p>';
   rebuild();
 }
+/* Google Maps category -> the same sector names the lists use, so "Salud" finds every clinic and doctor */
+const GRP=[
+ ['Viviendas',/complejo de viviendas|sociedad de viviendas|urbanizaci[oó]n|complejo de apartamentos|condominio|edificio de apartamentos|edificio residencial|casa rural|^villa$|conjunto (habitacional|residencial)|residencia privada/i],
+ ['Salud',/dentist|dental|odont|ortodonc|endodonc|prostodonc|periodonc|implant|m[eé]dic|cl[ií]nic|hospital|pediatr|ginec|obstet|comadrona|dermat|cardi|traumat|ortoped|oftalm|optometr|psic[oó]l|psiquiat|otorrin|ur[oó]l|gastro|nutric|ciruj|laborator|fisioter|rehabilit|[oó]ptic|lentes de contacto|farmac|botica|consultorio|especialist|quiropr|onc[oó]l|neur[oó]l|neum|endocrin|radi[oó]l|diagn[oó]stic|ecograf|salud|enfermer|terapia|terapeut|pod[oó]l|nefr[oó]l|reumat|alerg|urgenc|policl|material sanitario/i],
+ ['Serv. profesionales',/abogad|notar|jur[ií]dic|judicial|bufete|legal|contad|contab|auditor|tribut|asesor|consultor|cobro de deudas/i],
+ ['Restaurante',/restaur|comida|cevich|maris|pizz|hambur|parrill|asad|cafeter|caf[eé]|panader|pasteler|reposter|sushi|pollo|chifa|comedor|helader|\bbar\b|cocina|picanter|food|grill|steak|brunch|bistr|ecuatorian|^chin[ao]$|italian|peruan|mexican|japon|colombian|venezolan|vegetarian|barbacoa|desayun|ideal para familias|alitas|tacos|carnes/i],
+ ['Hotel',/hotel|hostal|motel|hosped|alojam/i],
+ ['Belleza',/peluqu|sal[oó]n de belleza|barber|\bspa\b|est[eé]tic|u[ñn]as|manicur|depilac|maquill|cosm[eé]t|belleza/i],
+ ['Gimnasio',/gimnas|\bgym|crossfit|fitness|entrenamiento|club deportivo/i],
+ ['Educación',/academ|escuela|colegio|guarder|instituto|educa|escolar|infancia|formaci[oó]n|ense[ñn]anza|idiomas|tutor|preescolar|universidad|centro de cuidado infantil/i],
+ ['Inmobiliaria',/inmobil|inmueble|bienes ra[ií]ces|propiedades|alquiler de (apart|espac|casas|oficinas)/i],
+ ['Automotriz',/taller|mec[aá]nic|lubric|lavad[oa] de auto|autolavado|repuesto|llant|concesionari|vulcaniz|autom[oó]vil|motos/i],
+ ['Veterinaria',/veterin|mascota|\bpet/i]];
+function catOf(x){x=String(x||'').trim();return /^(abierto|cerrado|cierra|abre|abrir[aá]|horario)/i.test(x)||/^\d/.test(x)?'':x}
+function grpOf(cat,name){for(const [g,re] of GRP)if(re.test(cat))return g;if(!cat)for(const [g,re] of GRP)if(re.test(name||''))return g;return 'Comercio'}
 function useData(j){
   D=j;$('noData').classList.add('hidden');
   const Q=j.q||{};REV=j.revisado||'';
   ROWS=j.rows.map(r=>({id:r[0],lista:r[1],nombre:r[2],sector:r[3],rep:r[4],tel:r[5],wa:!!r[6],comp:!!r[7],zona:r[8],off:j.offers[r[9]]||'',q:Q[r[0]]||null,k:norm(r[2]),d:digits(r[5])}));
-  (j.ceibos||[]).forEach(c=>ROWS.push({id:c.id,lista:0,campo:true,nombre:c.nombre,sector:c.rubro||'Comercio',rep:'',tel:c.tel||'',wa:false,comp:false,zona:c.area||'Los Ceibos',off:'',dir:c.dir||'',lat:c.lat??null,lng:c.lng??null,fuente:c.fuente||'',web:c.web||'',q:Q[c.id]||null,k:norm(c.nombre),d:digits(c.tel)}));
+  (j.ceibos||[]).forEach(c=>{const cat=catOf(c.rubro);ROWS.push({id:c.id,lista:0,campo:true,nombre:c.nombre,sector:grpOf(cat,c.nombre),cat,rep:'',tel:c.tel||'',wa:false,comp:false,zona:c.area||'Los Ceibos',off:'',dir:c.dir||'',lat:c.lat??null,lng:c.lng??null,fuente:c.fuente||'',web:c.web||'',q:Q[c.id]||null,k:norm(c.nombre),d:digits(c.tel)})});
   UBIC=new Map(Object.entries(j.ubic||{}));
   BYID=new Map();ROWS.forEach(r=>BYID.set(r.id,r));NUEVAS.forEach(r=>BYID.set(r.id,r));
   $('fLista').innerHTML='<option value="">Todas las listas</option>';
@@ -433,7 +448,7 @@ function rebuild(){
   const z=$('fZona'),keep=z.value,campo=new Map(AREAS.filter(a=>a!=='Otra').map(a=>[a,0])),lz=new Map();
   for(const r of allRows()){const a=areaOf(r);if(a)campo.set(a,(campo.get(a)||0)+1);if(!r.campo)lz.set(r.zona,(lz.get(r.zona)||0)+1)}
   const opt=([k,n])=>`<option value="${esc(k)}">${esc(k)} (${n.toLocaleString('es-EC')})</option>`;
-  z.innerHTML='<option value="">Todas las áreas</option>'+opt(['Los Ceibos',campo.get('Los Ceibos')||0])+'<optgroup label="Áreas de campo">'+[...campo].filter(([k])=>k!=='Los Ceibos').map(opt).join('')+'</optgroup>'+(lz.size?'<optgroup label="Zonas de las listas">'+[...lz].sort((a,b)=>b[1]-a[1]).map(opt).join('')+'</optgroup>':'');
+  z.innerHTML='<option value="">Todas las áreas</option>'+opt(['Los Ceibos',campo.get('Los Ceibos')||0])+'<optgroup label="Áreas de campo">'+[...campo].filter(([k,n])=>k!=='Los Ceibos'&&n>0).sort((a,b)=>b[1]-a[1]).map(opt).join('')+'</optgroup>'+(lz.size?'<optgroup label="Zonas de las listas">'+[...lz].sort((a,b)=>b[1]-a[1]).map(opt).join('')+'</optgroup>':'');
   z.value=keep;
   const t0=new Date();t0.setHours(0,0,0,0);$('kHoy').textContent=VIS.filter(v=>v.en>=+t0).length;
   const c={vendido:0,proceso:0,volver:0};for(const v of LAST.values())c[v.estado]=(c[v.estado]||0)+1;
@@ -443,7 +458,7 @@ function rebuild(){
 function filtered(){
   const q=norm($('q').value),qd=$('q').value.replace(/\D/g,''),zo=$('fZona').value,li=$('fLista').value,se=$('fSector').value,es=$('fEstado').value;
   return allRows().filter(r=>{
-    if(li&&String(r.lista)!==li)return false;if(se&&r.sector!==se)return false;
+    if(li&&String(r.lista)!==li)return false;if(se&&r.sector!==se)return false;if(!se&&r.sector==='Viviendas')return false;
     if(zo&&r.zona!==zo&&areaOf(r)!==zo)return false;
     if(es){const l=LAST.get(r.id);if(es==='none'?l:(!l||l.estado!==es))return false}
     const ca=$('fCal').value,qe=r.q&&r.q.e;
@@ -451,15 +466,21 @@ function filtered(){
     if(ca==='ok'&&!(r.tel&&(qe==='ok'||qe==='campo')))return false;
     if(ca==='sintel'&&r.tel&&qe!=='malo')return false;
     if(ca==='revisar'&&!['cambio','sinmaps','sintel','malo'].includes(qe))return false;
-    if(q&&!(r.k.includes(q)||norm(r.rep).includes(q)||(qd.length>=4&&(r.tel.replace(/\D/g,'').includes(qd)||(r.ruc&&r.ruc.includes(qd))))))return false;
+    if(q&&!(r.k.includes(q)||norm(r.rep).includes(q)||(r.cat&&norm(r.cat).includes(q))||(qd.length>=4&&(r.tel.replace(/\D/g,'').includes(qd)||(r.ruc&&r.ruc.includes(qd))))))return false;
     return true}).sort((a,b)=>zo&&AREAS.includes(zo)?((!dirOf(a)-!dirOf(b))||dirOf(a).localeCompare(dirOf(b),'es')||a.nombre.localeCompare(b.nombre,'es')):0);
+}
+function emptyMsg(){
+  const z=$('fZona').value,li=$('fLista').value,other=li||$('fSector').value||$('q').value.trim()||$('fEstado').value;
+  if(li&&li!=='0')return '<p class="note">Ninguna empresa con esos filtros. Las listas 01 a 08 son las listas originales; los negocios encontrados en Google Maps están en «Negocios ubicados en campo». Para ver todo un sector, elija «Todas las listas» y el sector (por ejemplo Salud).</p>';
+  if(z&&!other&&AREAS.includes(z))return `<p class="note">Todavía no hay empresas registradas en ${esc(z)}. Cada visita que se marque con esta área la agrega aquí.</p>`;
+  return D?'<p class="note">Ninguna empresa con esos filtros.</p>':'';
 }
 function render(){
   const f=filtered();
   if(D||NUEVAS.length)$('cnt').textContent=f.length.toLocaleString('es-EC')+(f.length===1?' empresa':' empresas')+(f.length>shown?' · mostrando '+shown:'');
   $('list').innerHTML=f.slice(0,shown).map(r=>`<div class="row" data-id="${esc(r.id)}"><div><div class="nm">${esc(r.nombre)}</div>
-   <div class="meta">${esc(r.sector)} · ${esc(areaOf(r)||r.zona)} · ${esc(listaTxt(r))}</div><div class="meta">${telHtml(r)}</div>${qHtml(r,false)}${locHtml(r)}</div>${stamp(r.id)}
-   ${r.off?`<div class="off">Ofrecer: ${esc(r.off)}</div>`:''}</div>`).join('')||($('fZona').value&&AREAS.includes($('fZona').value)?`<p class="note">Todavía no hay empresas registradas en ${esc($('fZona').value)}. Cada visita que se marque con esta área la agrega aquí.</p>`:(D?'<p class="note">Ninguna empresa con esos filtros.</p>':''));
+   <div class="meta">${esc(r.sector)}${r.cat&&r.cat!==r.sector?' · '+esc(r.cat):''} · ${esc(areaOf(r)||r.zona)} · ${esc(listaTxt(r))}</div><div class="meta">${telHtml(r)}</div>${qHtml(r,false)}${locHtml(r)}</div>${stamp(r.id)}
+   ${r.off?`<div class="off">Ofrecer: ${esc(r.off)}</div>`:''}</div>`).join('')||emptyMsg();
   $('more').classList.toggle('hidden',f.length<=shown);
   renderFeed();renderSeg();renderResumen();renderAreas();if(isSocio)renderTeam();
 }
