@@ -46,6 +46,7 @@ button:disabled{opacity:.5;cursor:default}
 .nm{font-weight:600}.meta{font-size:14px;color:var(--mut)}.off{font-size:13px;color:var(--mut);grid-column:1/-1}
 .tel{white-space:nowrap}.wa{color:var(--ok);font-weight:600;text-decoration:none}
 .stamp{align-self:start;font-size:12px;font-weight:600;padding:3px 8px;border:1.5px solid currentColor;border-radius:3px;white-space:nowrap}
+.stk{display:flex;flex-direction:column;gap:6px;align-items:flex-end;align-self:start}.s-ct{cursor:pointer}.ct-none{color:var(--mut);border-style:dashed}.ct-yes{color:#8ab4ff}.ct-yes.ct-mal{color:var(--bad)}.chist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.chist .c{font-size:14px;padding:4px 0}
 .s-vendido{color:var(--ok)}.s-proceso{color:var(--mid)}.s-volver{color:var(--bad)}.s-none{color:var(--mut);border-style:dashed}
 .ql{font-size:13px;margin-top:3px;color:var(--mut)}.ql b{font-weight:600}.ql.ok b{color:var(--ok)}.ql.mid b{color:var(--mid)}.ql.bad b{color:var(--bad)}
 .rep{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.rep .two{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rep .two>*{flex:1 1 140px}
@@ -126,7 +127,7 @@ details.qa{margin-top:8px;font-size:14px}details.qa summary{cursor:pointer;color
       <select id="fZona"><option value="">Todas las áreas</option></select>
       <select id="fLista"><option value="">Todas las listas</option></select>
       <select id="fSector"><option value="">Todos los sectores</option></select>
-      <select id="fEstado"><option value="">Cualquier estado</option><option value="none">Sin visitar</option><option value="vendido">Vendió</option><option value="proceso">En proceso</option><option value="volver">Volver a llamar</option></select>
+      <select id="fEstado"><option value="">Cualquier estado</option><option value="none">Sin visitar</option><option value="ctno">Sin contactar</option><option value="ctsi">Contactado</option><option value="vendido">Vendió</option><option value="proceso">En proceso</option><option value="volver">Volver a llamar</option></select>
       <select id="fCal" aria-label="Calidad del dato"><option value="">Sin cerrados</option><option value="ok">Teléfono verificado</option><option value="sintel">Sin teléfono</option><option value="revisar">Por confirmar en campo</option><option value="cerrados">Cerrados o mudados</option><option value="todos">Todos, incluso cerrados</option></select>
       <button type="button" class="addc" id="addCli">+ Agregar cliente</button>
     </div>
@@ -192,6 +193,12 @@ details.qa{margin-top:8px;font-size:14px}details.qa summary{cursor:pointer;color
 
 <dialog id="dDet"><div class="sh"><div class="shh"><div><h2 id="detN"></h2><div class="meta" id="detM"></div></div><button class="x" data-close aria-label="Cerrar">×</button></div>
   <div id="detB"></div><button type="button" id="detEdit" class="hidden" style="width:100%;margin-top:14px">Editar datos del cliente</button><button class="pri" id="detGo" style="width:100%;margin-top:18px">Registrar visita a esta empresa</button><div class="hist" id="detH"></div></div></dialog>
+
+<dialog id="dCon"><form class="sh" id="conFrm" novalidate><div class="shh"><div><h2>Registrar contacto</h2><div class="meta"><span id="conN"></span> · <span id="conT"></span></div></div><button type="button" class="x" data-close aria-label="Cerrar">×</button></div>
+  <label for="conCanal">¿Cómo lo contactó?</label><select id="conCanal"><option value="whatsapp">WhatsApp</option><option value="llamada">Llamada</option><option value="email">Email</option><option value="instagram">Instagram</option><option value="visita">En persona</option><option value="otro">Otro</option></select>
+  <label for="conRes">Resultado</label><select id="conRes"><option value="">Sin respuesta todavía</option><option value="interesado">Interesado</option><option value="reunion">Reunión agendada</option><option value="info">Pidió información</option><option value="nocontesta">No contesta</option><option value="nointeresado">No interesado</option><option value="equivocado">Número equivocado</option></select>
+  <label for="conNota">Nota (opcional)</label><input id="conNota" autocomplete="off" placeholder="Ej.: habló con la recepcionista, llamar el lunes">
+  <button class="pri" type="submit" style="width:100%;margin-top:18px">Guardar contacto</button><div class="err" id="conErr"></div></form></dialog>
 
 <dialog id="dCli"><form class="sh" id="cFrm" novalidate><div class="shh"><div><h2 id="cTit">Agregar cliente</h2><div class="meta">Queda en la lista de empresas para todo el equipo. No hace falta visitarlo.</div></div><button type="button" class="x" data-close aria-label="Cerrar">×</button></div>
   <label for="cNom">Nombre del negocio</label><input id="cNom" autocomplete="off" placeholder="Ej.: Clínica Dental Sonrisa">
@@ -292,7 +299,7 @@ function listaFor(r){if(r&&r.lista)return r.lista;const t=norm((r&&r.sector)||''
   return 7}
 const fdt=new Intl.DateTimeFormat('es-EC',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fd=new Intl.DateTimeFormat('es-EC',{day:'numeric',month:'short'});
-let REV='',COR={},D=null,ROWS=[],BYID=new Map(),UBIC=new Map(),VIS=[],NUEVAS=[],LAST=new Map(),TEAM=[],ME=null,meId=null,isSocio=false,ACC={emails:[]},
+let CON=[],LASTC=new Map(),REV='',COR={},D=null,ROWS=[],BYID=new Map(),UBIC=new Map(),VIS=[],NUEVAS=[],LAST=new Map(),TEAM=[],ME=null,meId=null,isSocio=false,ACC={emails:[]},
   names={},shown=60,cur=null,estado='',fotoBlob=null,gps=null,sel=null,URLS=new Map(),cache={},writing=0;
 
 function gate(t){$('gateMsg').textContent=t}
@@ -390,7 +397,7 @@ function mapsGeo(u){const m=String(u||'').match(/(?:@|[?&](?:q|query|ll)=)(-?\d{
 async function refresh(){
   if(writing)return;
   try{
-    const [v,n,co]=await Promise.all([loadCol('visitas'),loadCol('nuevas'),loadCol('correcciones').catch(()=>({}))]);COR=co||{};
+    const [v,n,co,ct]=await Promise.all([loadCol('visitas'),loadCol('nuevas'),loadCol('correcciones').catch(()=>({})),loadCol('contactos').catch(()=>({}))]);COR=co||{};setCon(ct||{});
     VIS=Object.entries(v).map(([id,d])=>({id,...d})).filter(x=>typeof x.en==='number'&&ST[x.estado]).sort((a,b)=>b.en-a.en);
     NUEVAS=Object.entries(n).map(([id,x])=>mapNueva(id,x));NUEVAS.forEach(r=>BYID.set(r.id,r));applyCor();
     const ids=[...new Set(VIS.map(x=>x.por).filter(Boolean))];
@@ -402,7 +409,7 @@ async function refresh(){
 }
 function subscribe(){
   refresh();
-  sb.channel('ruta-live').on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{const row=p.new&&p.new.col?p.new:p.old;if(row&&['visitas','nuevas','correcciones'].includes(row.col))refresh()}).subscribe();
+  sb.channel('ruta-live').on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{const row=p.new&&p.new.col?p.new:p.old;if(row&&['visitas','nuevas','correcciones','contactos'].includes(row.col))refresh()}).subscribe();
   let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>15000)refresh()});
   setInterval(()=>{if(!document.hidden)refresh()},90000);
 }
@@ -422,7 +429,18 @@ function listaTxt(r){return r.lista?'Lista '+String(r.lista).padStart(2,'0')+(r.
 function mapsHtml(r){const g=geoOf(r);return g?`<a href="https://www.google.com/maps/search/?api=1&query=${+g[0]},${+g[1]}" target="_blank" rel="noopener">Cómo llegar</a>`:(r.maps?`<a href="${esc(r.maps)}" target="_blank" rel="noopener">Cómo llegar</a>`:'')}
 function nameOf(id){return names[id]||'Vendedor'}
 function compOf(cid){return BYID.get(cid)||{nombre:'Empresa',sector:'',zona:''}}
-function stamp(id){const l=LAST.get(id);return l?`<span class="stamp s-${esc(l.estado)}">${esc(ST[l.estado]||l.estado)}</span>`:'<span class="stamp s-none">Sin visitar</span>'}
+function stamp(id){const l=LAST.get(id);return '<div class="stk">'+(l?`<span class="stamp s-${esc(l.estado)}">${esc(ST[l.estado]||l.estado)}</span>`:'<span class="stamp s-none">Sin visitar</span>')+ctStamp(id)+'</div>'}
+/* contact registry: calls, WhatsApp, email… one entry per contact, the latest one shows on the card */
+const CANAL={llamada:'Llamada',whatsapp:'WhatsApp',email:'Email',instagram:'Instagram',visita:'En persona',otro:'Otro'};
+const RES={interesado:'Interesado',reunion:'Reunión agendada',info:'Pidió información',nocontesta:'No contesta',nointeresado:'No interesado',equivocado:'Número equivocado',otro:''};
+function setCon(m){CON=Object.entries(m).map(([id,d])=>({id,...d})).filter(x=>x&&x.cid&&typeof x.en==='number').sort((a,b)=>b.en-a.en);LASTC=new Map();for(const c of CON)if(!LASTC.has(c.cid))LASTC.set(c.cid,c)}
+function ctStamp(id){const c=LASTC.get(id);if(!c)return `<span class="stamp s-ct ct-none" data-ct="${esc(id)}" title="Registrar contacto">Sin contactar</span>`;
+  const bad=c.res==='nointeresado'||c.res==='equivocado';
+  return `<span class="stamp s-ct ct-yes${bad?' ct-mal':''}" data-ct="${esc(id)}" title="${esc((RES[c.res]||'')+(c.nota?' · '+c.nota:''))}">Contactado · ${esc(CANAL[c.canal]||'')} · ${fd.format(c.en)}</span>`}
+function conHist(id){const h=CON.filter(c=>c.cid===id);return `<div class="chist"><div class="meta" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Contactos</b><button type="button" data-ct="${esc(id)}">Registrar contacto</button></div>`+
+  (h.length?h.map(c=>`<div class="c">${fdt.format(c.en)} · ${esc(CANAL[c.canal]||c.canal||'')}${RES[c.res]?' · <b>'+esc(RES[c.res])+'</b>':''} · ${esc(nameOf(c.por))}${c.nota?`<div class="meta">${esc(c.nota)}</div>`:''}</div>`).join(''):'<p class="note">Todavía nadie lo ha contactado.</p>')+'</div>'}
+function openCon(id){const r=BYID.get(id);if(!r)return;conId=id;$('conN').textContent=r.nombre;$('conT').textContent=r.tel||'Sin teléfono';$('conCanal').value='whatsapp';$('conRes').value='';$('conNota').value='';$('conErr').textContent='';if($('dDet').open)$('dDet').close();$('dCon').showModal()}
+let conId=null;
 function telHtml(r){if(!r.tel)return'<span class="tel">Sin teléfono</span>';if(r.q&&r.q.e==='malo')return`<span class="tel" style="text-decoration:line-through">${esc(r.tel)}</span>`;const d=r.tel.replace(/\D/g,'');const t=`<span class="tel">${esc(r.tel)}${r.comp?' *':''}</span>`;
   return r.wa&&d.startsWith('0')?t+` · <a class="wa" href="https://wa.me/593${d.slice(1)}" target="_blank" rel="noopener">WhatsApp</a>`:t}
 /* data quality: what the 14 Dec 2026 Google Maps review found, plus corrections the team reports from the field */
@@ -460,7 +478,7 @@ function filtered(){
   return allRows().filter(r=>{
     if(li&&String(r.lista)!==li)return false;if(se&&r.sector!==se)return false;if(!se&&r.sector==='Viviendas')return false;
     if(zo&&r.zona!==zo&&areaOf(r)!==zo)return false;
-    if(es){const l=LAST.get(r.id);if(es==='none'?l:(!l||l.estado!==es))return false}
+    if(es==='ctno'||es==='ctsi'){if(LASTC.has(r.id)!==(es==='ctsi'))return false}else if(es){const l=LAST.get(r.id);if(es==='none'?l:(!l||l.estado!==es))return false}
     const ca=$('fCal').value,qe=r.q&&r.q.e;
     if(ca==='cerrados'){if(!isClosed(r))return false}else if(ca!=='todos'&&isClosed(r))return false;
     if(ca==='ok'&&!(r.tel&&(qe==='ok'||qe==='campo')))return false;
@@ -573,6 +591,7 @@ addEventListener('hashchange',route);
 ['rCuando','rPor'].forEach(i=>$(i).addEventListener('input',renderResumen));
 $('more').onclick=()=>{shown+=60;render()};
 document.addEventListener('click',e=>{
+  const ct=e.target.closest('[data-ct]');if(ct){e.preventDefault();openCon(ct.dataset.ct);return}
   const row=e.target.closest('.row,.lnk');if(row&&!e.target.closest('a')){openDet(row.dataset.id);return}
   const tr=e.target.closest('tr[data-z],tr[data-s]');if(tr){$('fZona').value=tr.dataset.z||'';$('fSector').value=tr.dataset.s||'';shown=60;location.hash='empresas';render()}
   if(e.target.matches('[data-close]'))e.target.closest('dialog').close();
@@ -581,12 +600,15 @@ document.addEventListener('click',e=>{
 /* ---------- detail ---------- */
 function openDet(id){const r=BYID.get(id);if(!r)return;cur=r;if($('dDet').open)$('dDet').close();
   $('detN').textContent=r.nombre;$('detM').textContent=r.sector+' · '+(areaOf(r)||r.zona)+' · '+listaTxt(r);
-  $('detB').innerHTML=`<div>${telHtml(r)}</div>${qHtml(r,true)}${locHtml(r)}<div class="meta"><a href="${esc(gmapsSearch(r))}" target="_blank" rel="noopener">Buscar en Google Maps</a></div>${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.ruc?`<div class="meta">${r.ruc.length===13?'RUC':'Cédula'}: ${esc(r.ruc)}</div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}${r.notas?`<p>${esc(r.notas)}</p>`:''}${r.manual&&r.por?`<div class="meta">Agregado por ${esc(nameOf(r.por))}</div>`:''}`+repHtml();
+  $('detB').innerHTML=`<div>${telHtml(r)}</div>${qHtml(r,true)}${locHtml(r)}<div class="meta"><a href="${esc(gmapsSearch(r))}" target="_blank" rel="noopener">Buscar en Google Maps</a></div>${r.web&&/^https?:\/\//.test(r.web)?`<div class="meta"><a href="${esc(r.web)}" target="_blank" rel="noopener">Sitio web</a></div>`:''}${r.ruc?`<div class="meta">${r.ruc.length===13?'RUC':'Cédula'}: ${esc(r.ruc)}</div>`:''}${r.rep?`<div class="meta">Representante: ${esc(r.rep)}</div>`:''}${r.off?`<p>Ofrecer: ${esc(r.off)}</p>`:''}${r.comp?'<p class="meta">* Número compartido con otras empresas: pregunte por el negocio por su nombre.</p>':''}${r.notas?`<p>${esc(r.notas)}</p>`:''}${r.manual&&r.por?`<div class="meta">Agregado por ${esc(nameOf(r.por))}</div>`:''}`+conHist(r.id)+repHtml();
   $('detEdit').classList.toggle('hidden',!r.id.startsWith('N-'));
   const h=VIS.filter(v=>v.cid===id);
   $('detH').innerHTML=h.length?h.map(visHtml).join(''):'<p class="note">Sin visitas todavía.</p>';
   $('dDet').showModal()}
 $('detGo').onclick=()=>{$('dDet').close();openForm(cur)};
+$('conFrm').addEventListener('submit',async e=>{e.preventDefault();if(!conId)return;const err=$('conErr');
+  const d={cid:conId,canal:$('conCanal').value,res:$('conRes').value,nota:$('conNota').value.trim(),por:meId,en:Date.now()};
+  try{await setDoc('contactos',conId+'~'+d.en,d);setCon(cache.contactos||{});err.textContent='';$('dCon').close();rebuild()}catch(x){err.textContent='No se pudo guardar. Revise la conexión.'}});
 /* report wrong data from the field: one correction per company, latest wins */
 function repHtml(){return `<details class="rep"><summary class="meta" style="cursor:pointer">¿El dato está mal? Repórtelo</summary>
   <div class="two"><select id="rTipo"><option value="tel">Tengo el teléfono correcto</option><option value="malo">El número no es de este negocio</option><option value="ok">Confirmé que el dato está bien</option><option value="cerrado">El negocio cerró</option><option value="movido">El negocio se mudó</option></select><input id="rTel" inputmode="tel" placeholder="Teléfono correcto"></div>
