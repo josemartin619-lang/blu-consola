@@ -359,6 +359,9 @@ const GRP=[
  ['Inmobiliaria',/inmobil|inmueble|bienes ra[ií]ces|propiedades|alquiler de (apart|espac|casas|oficinas)/i],
  ['Automotriz',/taller|mec[aá]nic|lubric|lavad[oa] de auto|autolavado|repuesto|llant|concesionari|vulcaniz|autom[oó]vil|motos/i],
  ['Veterinaria',/veterin|mascota|\bpet/i]];
+let LG={};function listOfGroup(listas){const m={};const e=Object.entries(listas||{});const find=re=>{const x=e.find(([k,v])=>re.test(v));return x?x[0]:null};
+  const pairs=[['Salud',/salud/i],['Restaurante',/restaur/i],['Hotel',/hotel/i],['Belleza',/belleza/i],['Gimnasio',/gimnas/i],['Educación',/educa/i],['Inmobiliaria',/inmobil/i],['Automotriz',/automo/i],['Serv. profesionales',/servicio|profesional/i],['Veterinaria',/veterin|servicio/i],['Comercio',/comercio/i]];
+  for(const [g,re] of pairs){const k=find(re);if(k)m[g]=k}return m}
 function catOf(x){x=String(x||'').trim();return /^(abierto|cerrado|cierra|abre|abrir[aá]|horario)/i.test(x)||/^\d/.test(x)?'':x}
 function grpOf(cat,name){for(const [g,re] of GRP)if(re.test(cat))return g;if(!cat)for(const [g,re] of GRP)if(re.test(name||''))return g;return 'Comercio'}
 function useData(j){
@@ -366,7 +369,7 @@ function useData(j){
   const Q=j.q||{};REV=j.revisado||'';
   ROWS=j.rows.map(r=>({id:r[0],lista:r[1],nombre:r[2],sector:r[3],rep:r[4],tel:r[5],wa:!!r[6],comp:!!r[7],zona:r[8],off:j.offers[r[9]]||'',q:Q[r[0]]||null,k:norm(r[2]),d:digits(r[5])}));
   (j.ceibos||[]).forEach(c=>{const cat=catOf(c.rubro);ROWS.push({id:c.id,lista:0,campo:true,nombre:c.nombre,sector:grpOf(cat,c.nombre),cat,rep:'',tel:c.tel||'',wa:false,comp:false,zona:c.area||'Los Ceibos',off:'',dir:c.dir||'',lat:c.lat??null,lng:c.lng??null,fuente:c.fuente||'',web:c.web||'',q:Q[c.id]||null,k:norm(c.nombre),d:digits(c.tel)})});
-  UBIC=new Map(Object.entries(j.ubic||{}));
+  UBIC=new Map(Object.entries(j.ubic||{}));LG=listOfGroup(j.listas);
   BYID=new Map();ROWS.forEach(r=>BYID.set(r.id,r));NUEVAS.forEach(r=>BYID.set(r.id,r));
   $('fLista').innerHTML='<option value="">Todas las listas</option>';
   fill($('fLista'),Object.entries(j.listas||{}).map(([k,v])=>[k,'Lista '+k.padStart(2,'0')+' · '+v]).concat([['0','Negocios ubicados en campo']]));
@@ -476,7 +479,7 @@ function rebuild(){
 function filtered(){
   const q=norm($('q').value),qd=$('q').value.replace(/\D/g,''),zo=$('fZona').value,li=$('fLista').value,se=$('fSector').value,es=$('fEstado').value;
   return allRows().filter(r=>{
-    if(li&&String(r.lista)!==li)return false;if(se&&r.sector!==se)return false;if(!se&&r.sector==='Viviendas')return false;
+    if(li&&String(r.lista)!==li&&!(r.campo&&li!=='0'&&LG[r.sector]===li))return false;if(se&&r.sector!==se)return false;if(!se&&r.sector==='Viviendas')return false;
     if(zo&&r.zona!==zo&&areaOf(r)!==zo)return false;
     if(es==='ctno'||es==='ctsi'){if(LASTC.has(r.id)!==(es==='ctsi'))return false}else if(es){const l=LAST.get(r.id);if(es==='none'?l:(!l||l.estado!==es))return false}
     const ca=$('fCal').value,qe=r.q&&r.q.e;
@@ -489,7 +492,6 @@ function filtered(){
 }
 function emptyMsg(){
   const z=$('fZona').value,li=$('fLista').value,other=li||$('fSector').value||$('q').value.trim()||$('fEstado').value;
-  if(li&&li!=='0')return '<p class="note">Ninguna empresa con esos filtros. Las listas 01 a 08 son las listas originales; los negocios encontrados en Google Maps están en «Negocios ubicados en campo». Para ver todo un sector, elija «Todas las listas» y el sector (por ejemplo Salud).</p>';
   if(z&&!other&&AREAS.includes(z))return `<p class="note">Todavía no hay empresas registradas en ${esc(z)}. Cada visita que se marque con esta área la agrega aquí.</p>`;
   return D?'<p class="note">Ninguna empresa con esos filtros.</p>':'';
 }
