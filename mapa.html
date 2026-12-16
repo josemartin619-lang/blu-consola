@@ -191,7 +191,7 @@ const ZC={'Urdesa / Kennedy':[-2.163,-79.905],'Norte':[-2.128,-79.895],'Centro':
 const OUTSIDE=new Set(['07-1458','07-428']);
 const RINGS={"LC":[[-79.92708,-2.16216],[-79.92762,-2.16216],[-79.92897,-2.16216],[-79.92976,-2.16233],[-79.93057,-2.16273],[-79.93255,-2.16429],[-79.9332,-2.1649],[-79.93543,-2.16724],[-79.93572,-2.16754],[-79.93599,-2.1679],[-79.93844,-2.17062],[-79.94022,-2.173],[-79.94025,-2.17304],[-79.94029,-2.1731],[-79.94306,-2.17679],[-79.94458,-2.17871],[-79.94505,-2.17946],[-79.94547,-2.18028],[-79.94549,-2.18037],[-79.94595,-2.18314],[-79.94634,-2.18499],[-79.94685,-2.18587],[-79.94747,-2.18655],[-79.94774,-2.18677],[-79.94824,-2.18714],[-79.94922,-2.1876],[-79.95005,-2.1878],[-79.9506,-2.18783],[-79.95139,-2.18779],[-79.95203,-2.18758],[-79.95242,-2.18727],[-79.95254,-2.18692],[-79.95255,-2.1866],[-79.9524,-2.18627],[-79.95213,-2.18597],[-79.95149,-2.18553],[-79.947,-2.15308],[-79.94664,-2.15203],[-79.9462,-2.15035],[-79.94601,-2.14949],[-79.9428,-2.14819],[-79.94267,-2.14848],[-79.94172,-2.14984],[-79.9398,-2.15258],[-79.93935,-2.15161],[-79.93907,-2.1512],[-79.93868,-2.15092],[-79.938,-2.1506],[-79.9376,-2.15037],[-79.93748,-2.15028],[-79.937,-2.14981],[-79.93688,-2.14986],[-79.93641,-2.1503],[-79.9362,-2.15054],[-79.93602,-2.15081],[-79.93585,-2.15103],[-79.93535,-2.1515],[-79.93514,-2.15164],[-79.93495,-2.15165],[-79.93456,-2.15155],[-79.93441,-2.1515],[-79.93399,-2.15265],[-79.93291,-2.15225],[-79.93173,-2.15178],[-79.92854,-2.1591],[-79.92756,-2.16135],[-79.92741,-2.16164]],"CN":[[-79.9398,-2.15258],[-79.93959,-2.15293],[-79.93955,-2.1531],[-79.93954,-2.1534],[-79.93932,-2.15353],[-79.93945,-2.15389],[-79.93951,-2.15412],[-79.93965,-2.15455],[-79.93971,-2.15472],[-79.93985,-2.15491],[-79.94019,-2.15506],[-79.94035,-2.15464],[-79.94039,-2.15451],[-79.94043,-2.15449],[-79.94162,-2.15471],[-79.94254,-2.1547],[-79.94334,-2.15437],[-79.94362,-2.1544],[-79.94381,-2.15433],[-79.94431,-2.15388],[-79.94442,-2.15382],[-79.94456,-2.15383],[-79.94473,-2.15387],[-79.94519,-2.15415],[-79.94557,-2.15402],[-79.94563,-2.15384],[-79.94606,-2.15348],[-79.947,-2.15308],[-79.94664,-2.15203],[-79.9462,-2.15035],[-79.94601,-2.14949],[-79.9428,-2.14819],[-79.94267,-2.14848],[-79.94172,-2.14984]],"SC":[[-79.94232,-2.16489],[-79.94215,-2.16473],[-79.94216,-2.1645],[-79.94019,-2.16367],[-79.93976,-2.16325],[-79.93953,-2.16287],[-79.93939,-2.16165],[-79.93912,-2.15982],[-79.94075,-2.15964],[-79.94076,-2.15995],[-79.94092,-2.16017],[-79.94197,-2.16076],[-79.94253,-2.1596],[-79.94362,-2.16009],[-79.94365,-2.16004],[-79.94374,-2.16003],[-79.94434,-2.16028],[-79.94416,-2.1606],[-79.94337,-2.16243]]};
 
-let D=null,GEO=null,STR=null,PTS=[],ZONES=[],OUT=[],VIS=[],HOODS=[],RL=[],hide=new Set(),sel=null,selZone=null,socio=false;
+let D=null,GEO=null,STR=null,PTS=[],ZONES=[],OUT=[],VIS=[],HOODS=[],RL=[],hide=new Set(),sel=null,selZone=null,socio=false;let NU=[],COR={};
 const view={k:1,tx:0,ty:0};
 function gate(t){$('gateMsg').textContent=t}
 function status(t,small){const s=$('status');if(t){s.textContent=t;s.classList.toggle('small',!!small);s.classList.remove('hidden')}else s.classList.add('hidden')}
@@ -211,9 +211,12 @@ function status(t,small){const s=$('status');if(t){s.textContent=t;s.classList.t
   $('gate').remove();$('app').classList.remove('hidden');
   sizeCanvas();fitCity();
   status('Cargando sus listas…');
-  const [d,v]=await Promise.all([sb.storage.from('files').download(DATA_PATH),sb.from('records').select('id,data').eq('col','visitas').limit(10000)]);
-  if(d.error){status('Faltan las listas: cárguelas en Ruta de campo → Equipo.');return}
-  D=JSON.parse(await d.data.text());VIS=(v.data||[]).map(x=>({id:x.id,...x.data}));
+  const rec=col=>sb.from('records').select('id,data').eq('col',col).limit(20000).then(r=>r.data||[],()=>[]);
+  /* always the newest list: a plain download can come from the browser cache for up to an hour */
+  const fresh=async()=>{try{const u=await sb.storage.from('files').createSignedUrl(DATA_PATH,120);if(!u.error){const f=await fetch(u.data.signedUrl,{cache:'no-store'});if(f.ok)return await f.text()}}catch(e){}const r=await sb.storage.from('files').download(DATA_PATH);return r.error?null:await r.data.text()};
+  const [dt,v,nu,co]=await Promise.all([fresh(),rec('visitas'),rec('nuevas'),rec('correcciones')]);
+  if(dt==null){status('Faltan las listas: cárguelas en Ruta de campo → Equipo.');return}
+  D=JSON.parse(dt);VIS=v.map(x=>({id:x.id,...x.data}));NU=nu;COR={};co.forEach(x=>COR[x.id]=x.data);
   status('Cargando el mapa de Guayaquil…');
   GEO=await cached(GEO_PATH,'el mapa base',GEO_Q,buildGeo);
   if(GEO)drawBase();
@@ -282,6 +285,12 @@ function buildPlaces(RAW){
     p.push([id,t.name,c[0],c[1],Math.round(X(lon)*10)/10,Math.round(Y(lat)*10)/10,t.phone||t['contact:phone']||'',[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')])}
   return{v:1,at:Date.now(),p}}
 
+/* ---------- data quality: Google Maps review + corrections from the field ---------- */
+const QL={ok:['#62C493','Verificado'],campo:['#62C493','Corregido en campo'],cambio:['#E3B45C','Por confirmar'],sintel:['#E3B45C','En Google Maps sin teléfono'],sinmaps:['#E3B45C','No aparece en Google Maps'],falso:['#E5604E','Teléfono falso en Supercías'],compartido:['#E3B45C','Número compartido'],malo:['#E5604E','Número malo']};
+function qOf(id){const c=COR[id];if(c){if(c.tipo==='tel')return{e:'campo'};return{e:c.tipo==='ok'?'ok':c.tipo}}return (D.q||{})[id]||null}
+function telOf(id,t){const c=COR[id];return c&&c.tipo==='tel'&&c.tel?c.tel:t}
+const gone=id=>{const q=qOf(id);return !!(q&&(q.e==='cerrado'||q.e==='movido'))};
+function mapsGeo(u){const m=String(u||'').match(/(?:@|[?&](?:q|query|ll)=)(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);return m?[+m[1],+m[2]]:null}
 /* ---------- join: OSM businesses + your field data + your lists ---------- */
 function prepare(PL){
   const lastBy=new Map();VIS.slice().sort((a,b)=>(a.en||0)-(b.en||0)).forEach(x=>{if(x.cid)lastBy.set(x.cid,x)});
@@ -290,8 +299,9 @@ function prepare(PL){
   D.rows.forEach(r=>{const t=phone(r[5]);if(t)(byTel.get(t)||byTel.set(t,[]).get(t)).push(r);const n=nkey(r[2]);if(n.length>=6)byName.set(n,(byName.get(n)||[]).concat([r]))});
   PTS=[];const have=new Set(),placed=new Set();
   const listOf=r=>({lid:r[0],lista:r[1],ltel:r[5],wa:!!r[6],zona:r[8]});
-  (D.ceibos||[]).forEach(c=>{if(c.lat==null)return;have.add(c.id.slice(2));PTS.push({id:c.id,n:c.nombre,sub:c.rubro||'Comercio',of:ofFor(c.rubro),x:X(c.lng),y:Y(c.lat),tel:c.tel||'',dir:c.dir||'',src:c.fuente||'OpenStreetMap'})});
-  Object.entries(D.ubic||{}).forEach(([id,u])=>{const r=rows.get(id);if(!r||u.lat==null)return;placed.add(id);PTS.push({id,n:r[2],sub:r[3],of:r[1]===8?7:r[1],x:X(u.lng),y:Y(u.lat),tel:r[5],dir:u.dir||'',src:'Lista '+String(r[1]).padStart(2,'0'),...listOf(r)})});
+  (D.ceibos||[]).forEach(c=>{if(c.lat==null)return;have.add(c.id.slice(2));if(gone(c.id))return;PTS.push({id:c.id,n:c.nombre,sub:c.rubro||'Comercio',of:ofFor(c.rubro),x:X(c.lng),y:Y(c.lat),tel:telOf(c.id,c.tel||''),dir:c.dir||'',src:c.fuente||'OpenStreetMap',q:qOf(c.id)})});
+  NU.forEach(x=>{const d=x.data||{},g=mapsGeo(d.maps);if(!g)return;const id='N-'+x.id;if(gone(id))return;PTS.push({id,n:String(d.nombre||'Negocio'),sub:String(d.rubro||'Sin rubro'),of:+d.lista?(+d.lista===8?7:+d.lista):ofFor(d.rubro),x:X(g[1]),y:Y(g[0]),tel:telOf(id,String(d.tel||'')),dir:String(d.dir||''),src:'Agregado por el equipo',q:qOf(id)})});
+  Object.entries(D.ubic||{}).forEach(([id,u])=>{const r=rows.get(id);if(!r||u.lat==null)return;placed.add(id);if(gone(id))return;PTS.push({id,n:r[2],sub:r[3],of:r[1]===8?7:r[1],x:X(u.lng),y:Y(u.lat),tel:telOf(id,r[5]),dir:u.dir||'',src:u.fuente||('Lista '+String(r[1]).padStart(2,'0')),q:qOf(id),...listOf(r)})});
   const oTel=new Map(),oName=new Map();((PL&&PL.p)||[]).forEach(q=>{const t=phone(q[6]);if(t)oTel.set(t,(oTel.get(t)||0)+1);const n=nkey(q[1]);oName.set(n,(oName.get(n)||0)+1)});
   ((PL&&PL.p)||[]).forEach(q=>{const[id,n,of,sub,x,y,tel,dir]=q;if(have.has(id))return;
     const o={id:'O-'+id,n,sub,of,x,y,tel,dir,src:'OpenStreetMap'};
@@ -301,7 +311,7 @@ function prepare(PL){
     PTS.push(o)});
   PTS.forEach(p=>{const l=lastBy.get(p.id)||(p.lid&&lastBy.get(p.lid));if(l)p.est=l.estado;p.k=norm(p.n+' '+p.sub+' '+p.dir);p.d=String(p.tel).replace(/\D/g,'')});
   const z=new Map(),out=new Map();
-  D.rows.forEach(r=>{if(placed.has(r[0]))return;const k=r[8]||'Sin zona';const tgt=ZC[k]?z:out;const o=tgt.get(k)||{name:k,n:0,wa:0,by:{}};o.n++;if(r[6])o.wa++;o.by[r[1]]=(o.by[r[1]]||0)+1;tgt.set(k,o)});
+  D.rows.forEach(r=>{if(placed.has(r[0])||gone(r[0]))return;const k=r[8]||'Sin zona';const tgt=ZC[k]?z:out;const o=tgt.get(k)||{name:k,n:0,wa:0,by:{}};o.n++;if(r[6])o.wa++;o.by[r[1]]=(o.by[r[1]]||0)+1;tgt.set(k,o)});
   ZONES=[...z.values()].map(o=>({...o,x:X(ZC[o.name][1]),y:Y(ZC[o.name][0])})).sort((a,b)=>b.n-a.n);
   OUT=[...out.values()].sort((a,b)=>b.n-a.n);
   const cnt=new Map();D.rows.forEach(r=>{const d=String(r[5]).replace(/\D/g,'');cnt.set(d,(cnt.get(d)||0)+1)});
@@ -388,7 +398,7 @@ function showPoint(p){
   sel=p;selZone=null;const L=D.listas||{};
   const badges=(p.lid?`<span class="badge b-list">En su lista ${String(p.lista).padStart(2,'0')} · ${esc(L[p.lista]||'')}</span>`:'')+(p.est?`<span class="badge s-${p.est}">${ST[p.est]}</span>`:'');
   const lat=LAT(p.y).toFixed(6),lng=LNG(p.x).toFixed(6);
-  $('card').innerHTML=`<div class="card"><h2>${esc(p.n)}</h2><div class="m">${esc(p.sub)}${p.dir?' · '+esc(p.dir):''}</div><div class="m">${p.tel?esc(p.tel):'Sin teléfono registrado'}</div>${badges}<div class="m" style="margin-top:6px">Oferta Blu: ${esc(OF[p.of][0])} · Fuente: ${esc(p.src)}</div><div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener">Abrir en Google Maps</a><a href="ruta.html">Registrar visita</a></div></div>`;
+  $('card').innerHTML=`<div class="card"><h2>${esc(p.n)}</h2><div class="m">${esc(p.sub)}${p.dir?' · '+esc(p.dir):''}</div><div class="m">${p.tel?esc(p.tel):'Sin teléfono registrado'}</div>${p.q&&QL[p.q.e]?`<div class="m" style="color:${QL[p.q.e][0]};font-weight:600">${QL[p.q.e][1]}${p.q.n?`<span style="color:var(--mut);font-weight:400"> · ${esc(p.q.n)}</span>`:''}</div>`:''}${badges}<div class="m" style="margin-top:6px">Oferta Blu: ${esc(OF[p.of][0])} · Fuente: ${esc(p.src)}</div><div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener">Abrir en Google Maps</a><a href="ruta.html">Registrar visita</a></div></div>`;
   $('side').classList.remove('min');draw()}
 function showZone(z){
   sel=null;selZone=z.name;const L=D.listas||{};
