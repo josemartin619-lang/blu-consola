@@ -694,6 +694,10 @@ body.cal-resizing,body.cal-resizing *{cursor:ns-resize!important}
 .bib-load-row{display:flex;gap:8px;flex-wrap:wrap}
 .bib-load-row select{flex:1 1 180px;min-width:0;height:32px;border-radius:8px;border:1px solid var(--line-2);background:rgba(0,0,0,.25);color:var(--fg);padding:0 8px}
 #drawer{box-sizing:border-box}
+.field input,.field select,.field textarea{box-sizing:border-box}
+#drawer .form-foot{position:sticky;bottom:-18px;z-index:2;margin:0 -18px;padding:12px 18px 14px;background:rgba(20,23,31,.97);border-top:1px solid var(--line);flex-wrap:wrap}
+.ag-ctx{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-6px;font-size:12.5px;line-height:1.4}
+.ag-ctx .muted{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc{display:grid;gap:0;padding:4px 0 6px}
 .rc-t{margin:0 0 14px;font-size:13.5px;color:var(--fg-2);line-height:1.5}
 .rc-row{display:grid;grid-template-columns:132px minmax(0,1fr) minmax(0,.9fr);gap:0 14px;align-items:start}
@@ -1013,7 +1017,7 @@ var RF = window.RF = { gain:1, target:0 };
 })();
 </script>
 <script src="supabase.js"></script>
-<script src="runtime.js?v=13b749f913-r1"></script>
+<script src="runtime.js?v=7b43ba022a-r1"></script>
 <script>
 /* Private page link: shown only to the signed-in account that has its own rows in private_records. */
 (function(){if(!window.claude||!window.__sb)return;window.claude.use("db").then(function(db){if(!db)return;return window.__sb.from("private_records").select("id").limit(1).then(function(r){if(!r.error&&r.data&&r.data.length){var a=document.getElementById("ordenLink");if(a)a.style.display="";var f=document.getElementById("ordenFab");if(f)f.className="on";}});}).catch(function(){});})();

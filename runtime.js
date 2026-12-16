@@ -493,7 +493,7 @@ function openSecurity(){
 }
 
 /* The console itself lives in private storage: only signed-in team members and clients can download it. */
-var APP_FILE = 'app-13b749f913.js';
+var APP_FILE = 'app-7b43ba022a.js';
 function loadApp(){
   return sb.storage.from('app').download(APP_FILE).then(function(r){
     if (r.error) throw toErr(r.error);
